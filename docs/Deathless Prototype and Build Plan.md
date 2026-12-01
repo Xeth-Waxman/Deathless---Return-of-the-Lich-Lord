@@ -74,7 +74,7 @@ Story, dialogue, randomization, levels, the ritual, reputation, saving, sound an
 - [ ] A player can win the fight by killing fast enough to fund their spells.
 - [ ] A player can lose by overspending the pool.
 - [ ] Killing an enemy of the necromancer's race visibly restores more than killing another.
-- [ ] The Apostate can die, feed the necromancer at the willing rate, and be raised once. A second death while raised feeds nothing, and he stays down for the rest of the fight.
+- [ ] The Apostate can die when his knock-out runs out, feed the necromancer at the willing rate, and then be raised once. A second death while raised feeds nothing, and he stays down for the rest of the fight.
 - [ ] The Thrall is lost if he is not restored within 15 seconds.
 - [ ] The rules pass their automated tests from the command line.
 - [ ] Someone other than the builder plays it and wants another go.
