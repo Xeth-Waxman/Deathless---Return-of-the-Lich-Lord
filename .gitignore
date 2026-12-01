@@ -1,0 +1,10 @@
+# Godot's local cache, rebuilt automatically
+.godot/
+*.import.tmp
+# Exported builds are large; keep the folder but not its contents
+builds/*
+!builds/.gitkeep
+# Mac clutter
+.DS_Store
+# Personal Claude settings
+.claude/settings.local.json
