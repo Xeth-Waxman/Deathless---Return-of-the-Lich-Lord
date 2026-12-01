@@ -30,6 +30,8 @@ Each playthrough reshuffles what the necromancer can find and where, while the s
 | Certain skills tied to an origin or story moment | The specific items and sacrifice types the ascension ritual demands |
 | The seven core companions and when they join | Loot, side locations and enemy groups (proposed) |
 
+The Apostate's race is also randomized once per playthrough, from the four playable races and the five half-breed pairings, so how much his death feeds differs between runs.
+
 No skill is guaranteed to be generated in any given playthrough. Skill-granting items are separate from quest items, which are always present.
 
 Some skills are in the same place in every run. For example, a player who chooses an upper-class human Lich Knight may be given a family sword that becomes their lichblade. Not every combination of archetype and backstory receives an origin item.
@@ -87,7 +89,7 @@ The necromancer has a single pool, the Lich Pool, that is both their health and 
 | A half-breed sharing only one parent race with a half-breed necromancer | 50% |
 | Any other sentient creature | 25% |
 
-A willing death is worth five times its normal growth. A companion raised with Raise Dead is unwilling and feeds half its normal growth when it dies; the Apostate is the exception (see Reviving a companion). Centaurs, merfolk and giants count as sentient alongside the four playable races.
+A willing death is worth five times its normal growth. A companion raised with Raise Dead is unwilling and feeds half its normal growth (half the usual rate for its race) when it dies, either by being killed while raised or at the end of that battle. The Apostate is the exception (see Reviving a companion). Centaurs, merfolk and giants count as sentient alongside the four playable races.
 
 ### One pool for health and magic
 
@@ -144,12 +146,12 @@ The danger sits inside the fight, because the necromancer must kill fast enough 
 - **Raise Dead level 1.** Every archetype has this spell. It raises a basic army of up to three, in addition to the companions.
 - **Raise Dead level 2.** The Lich Priest has this spell. It raises stronger zombies, up to four, in addition to the companions.
 - **Cost.** Raising a body costs life once, with no ongoing cost.
-- **Duration.** All raised dead are lost at the end of the battle. That includes raised companions, with the Apostate as the only exception. The Thrall cannot be raised at all.
+- **Duration.** All raised dead are lost at the end of the battle. That includes raised companions, who die at that point, with the Apostate as the only exception. The Thrall cannot be raised at all.
 - **Possible additions.** A few special characters discovered in combat may be added later.
 
 ### Fallen companions
 
-A companion who falls is knocked out first. If they stay knocked out for 3 turns, they die. A turn is 5 seconds of real-time play, so the window is 15 seconds. Their death fuels the necromancer, and the companion is lost for the rest of the campaign.
+A companion who falls is knocked out first. If they stay knocked out for 3 turns, they die. A turn is 5 seconds of real-time play, so the window is 15 seconds. Their death fuels the necromancer, and the companion is lost for the rest of the campaign. The Apostate is the exception: he returns after the battle (see Reviving a companion).
 
 Whether that death counts as willing, and so feeds the necromancer five times over, depends on the companion's relationship with the necromancer.
 
@@ -161,12 +163,12 @@ A companion can be brought back in three ways.
 | --- | --- |
 | Revival Flask | The companion is revived |
 | Revive Scroll | The companion is revived |
-| Raise Dead spell | Can be cast on a knocked-out companion. They return as a raised-dead zombie with all their skills and experience, count as an unwilling sacrifice, and are lost at the end of the battle. When they die, they feed the necromancer half their normal growth. |
+| Raise Dead spell | Can be cast on a knocked-out companion. They return as a raised-dead zombie with all their skills and experience, count as an unwilling sacrifice, and are lost at the end of the battle. They die when they are killed while raised, or at the end of that battle if they survive it. That death feeds the necromancer half their normal growth, meaning half the usual rate for their race. |
 
 Two companions are exceptions to the Raise Dead rule.
 
 - **The Thrall** cannot be raised during battle and is never counted as a sacrifice. The necromancer must restore him while he is knocked out, or he is lost.
-- **The Apostate** is always counted as a willing sacrifice, unless the story sets specific exceptions. As a willing sacrifice, his death feeds five times his normal growth. He was a Cantor of the Hollow Choir, but his partial unmaking does not reduce what his death feeds, and the half-growth rule for raised companions does not apply to him. As his special ability he returns to his normal state after the battle, but he can be raised only once per battle. His attacks are weaker to compensate. In effect he is a life battery for the necromancer.
+- **The Apostate** is always counted as a willing sacrifice, unless the story sets specific exceptions. As a willing sacrifice, his first death in a battle feeds five times his normal growth. He was a Cantor of the Hollow Choir, but his partial unmaking does not reduce what his death feeds, and the half-growth rule for raised companions does not apply to him. He can be raised only once per battle. If he is killed again while raised, that second death feeds nothing and he stays down for the rest of the battle. As his special ability he returns to his normal state after the battle, whether or not he was raised. His attacks are weaker to compensate. In effect he is a life battery for the necromancer.
 
 ### Party control (proposed)
 

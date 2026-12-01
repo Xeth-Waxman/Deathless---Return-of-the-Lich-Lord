@@ -59,7 +59,7 @@ The first slice is one fight in one room with placeholder art, and its only job 
 - **The necromancer.** One archetype, the Lich Mage, since it spends the pool hardest.
 - **The Lich Pool.** One bar for health and magic. A skill cannot be cast without enough life to pay for it.
 - **Three skills.** A damage spell on a scroll with limited uses, a damage-over-time spell, and Raise Dead level 1.
-- **Two companions.** The Thrall and the Apostate, with their Resolve and Void bars. Between them they exercise almost every revival rule. The half-growth rule for other raised companions waits until more companions join.
+- **Two companions.** The Thrall and the Apostate, with their Resolve and Void bars. Between them they exercise almost every revival rule. The half-growth rule for other raised companions waits until more companions join. The Apostate's race is randomized in the full game, but it is fixed in the slice.
 - **Enemies of mixed race.** Enough variety to show the 100%, 75% and 25% feeding rates.
 - **Pause and orders.** Pause at any time, give each character an order, and resume.
 - **Knock-out and revival.** The 3-turn window at 5 seconds a turn, a Revival Flask, and Raise Dead cast on a fallen companion.
@@ -74,7 +74,7 @@ Story, dialogue, randomization, levels, the ritual, reputation, saving, sound an
 - [ ] A player can win the fight by killing fast enough to fund their spells.
 - [ ] A player can lose by overspending the pool.
 - [ ] Killing an enemy of the necromancer's race visibly restores more than killing another.
-- [ ] The Apostate can die, feed the necromancer at the willing rate, and be raised once.
+- [ ] The Apostate can die, feed the necromancer at the willing rate, and be raised once. A second death while raised feeds nothing, and he stays down for the rest of the fight.
 - [ ] The Thrall is lost if he is not restored within 15 seconds.
 - [ ] The rules pass their automated tests from the command line.
 - [ ] Someone other than the builder plays it and wants another go.

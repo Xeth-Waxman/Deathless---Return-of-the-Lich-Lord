@@ -259,7 +259,7 @@ Fighting the Choir starves the necromancer in a way the player has not met befor
 - **Chapter three.** They hold the approaches to the Great Wound and lead pilgrims into it.
 - **Chapter four.** Broken by what actually comes through. Some fight on, and some defect.
 
-**The Apostate.** He was a Cantor who fled partway through his own next rite. He knows what the Choir does not: being unmade is not rest, and the Null God is not listening. Unlike other Cantors, his partial unmaking does not reduce what his death feeds the necromancer.
+**The Apostate.** He was a Cantor who fled partway through his own next rite. He knows what the Choir does not: being unmade is not rest, and the Null God is not listening. Unlike other Cantors, his partial unmaking does not reduce what his death feeds the necromancer. His race is randomized on each playthrough, from the four playable races and the five half-breed pairings.
 
 **What the player can do.** Destroy the Choir, win its members over to the Kept, or lie to it and use it. Each choice moves fear, trust and secrets differently.
 
