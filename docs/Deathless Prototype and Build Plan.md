@@ -9,7 +9,7 @@ Build in Godot 4 on the Mac, written in GDScript by AI agents, with the game's r
 - **Engine.** Godot 4. Its project files are plain text, it runs from the command line, it costs nothing, and it runs natively on the Mac.
 - **Platform.** Mac first, Windows second. Both are desktop targets that Godot exports to from one project.
 - **Team.** One person directing a workforce of AI agents. You decide what the game should do and judge it by playing; the agents write, test and review all the code.
-- **First slice.** One room, one fight, placeholder art. Casting spends the Lich Pool, kills refill it at the race rates, and a companion can be knocked out, revived or raised.
+- **First slice.** One room, one fight, placeholder art. Casting spends the Lich Pool, kills refill it at the race rates, and a companion can be knocked out, revived while knocked out, or raised after dying.
 - **Order of work.** Rules and combat first, then skills and randomization, then companions, then the world, then the ritual and reputation. Story content comes last.
 
 This plan is written for a builder with almost no coding experience. Every step is designed so that progress can be judged without reading code.
@@ -62,7 +62,7 @@ The first slice is one fight in one room with placeholder art, and its only job 
 - **Two companions.** The Thrall and the Apostate, with their Resolve and Void bars. Between them they exercise almost every revival rule. The half-growth rule for other raised companions waits until more companions join. The Apostate's race is randomized in the full game, but it is fixed in the slice.
 - **Enemies of mixed race.** Enough variety to show the 100%, 75% and 25% feeding rates.
 - **Pause and orders.** Pause at any time, give each character an order, and resume.
-- **Knock-out and revival.** The 3-turn window at 5 seconds a turn, a Revival Flask, and Raise Dead cast on a fallen companion.
+- **Knock-out and revival.** The 3-turn window at 5 seconds a turn, a Revival Flask used on a knocked-out companion, and Raise Dead cast on a dead companion.
 - **Victory.** Winning restores the pool to full.
 
 ### What is left out

@@ -157,18 +157,18 @@ Whether that death counts as willing, and so feeds the necromancer five times ov
 
 ### Reviving a companion
 
-A companion can be brought back in three ways.
+A knocked-out companion can be revived, and a dead companion can be raised for the rest of the battle.
 
 | Method | Result |
 | --- | --- |
-| Revival Flask | The companion is revived |
-| Revive Scroll | The companion is revived |
-| Raise Dead spell | Can be cast on a knocked-out companion. They return as a raised-dead zombie with all their skills and experience, count as an unwilling sacrifice, and are lost at the end of the battle. They die when they are killed while raised, or at the end of that battle if they survive it. That death feeds the necromancer half their normal growth, meaning half the usual rate for their race. |
+| Revival Flask | Used on a knocked-out companion, who is revived. Nobody dies, so it does not fill the Lich Pool. |
+| Revive Scroll | Used on a knocked-out companion, who is revived. Nobody dies, so it does not fill the Lich Pool. |
+| Raise Dead spell | Can be cast only on a dead companion, one whose knock-out has run out. It cannot be cast on a knocked-out companion. They return as a raised-dead zombie with all their skills and experience, count as an unwilling sacrifice, and are lost at the end of the battle. They die when they are killed while raised, or at the end of that battle if they survive it. That death feeds the necromancer half their normal growth, meaning half the usual rate for their race. |
 
 Two companions are exceptions to the Raise Dead rule.
 
 - **The Thrall** cannot be raised during battle and is never counted as a sacrifice. The necromancer must restore him while he is knocked out, or he is lost.
-- **The Apostate** is always counted as a willing sacrifice, unless the story sets specific exceptions. As a willing sacrifice, his first death in a battle feeds five times his normal growth. That death happens when his 3-turn knock-out runs out, not when he is raised. Unlike other companions, Raise Dead can also be cast on his body after that death, as well as while he is knocked out. He was a Cantor of the Hollow Choir, but his partial unmaking does not reduce what his death feeds, and the half-growth rule for raised companions does not apply to him. He can be raised only once per battle. If he is killed again while raised, that second death feeds nothing and he stays down for the rest of the battle. As his special ability he returns to his normal state after the battle, whether or not he was raised. His attacks are weaker to compensate. In effect he is a life battery for the necromancer.
+- **The Apostate** is always counted as a willing sacrifice, unless the story sets specific exceptions. As a willing sacrifice, his first death in a battle feeds five times his normal growth. That death happens when his 3-turn knock-out runs out. Raise Dead can then be cast on his body. He was a Cantor of the Hollow Choir, but his partial unmaking does not reduce what his death feeds, and the half-growth rule for raised companions does not apply to him. He can be raised only once per battle. If he is killed again while raised, that second death feeds nothing and he stays down for the rest of the battle. As his special ability he returns to his normal state after the battle, whether or not he was raised. His attacks are weaker to compensate. In effect he is a life battery for the necromancer.
 
 ### Party control (proposed)
 
