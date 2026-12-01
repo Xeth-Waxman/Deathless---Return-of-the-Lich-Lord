@@ -87,7 +87,7 @@ The necromancer has a single pool, the Lich Pool, that is both their health and 
 | A half-breed sharing only one parent race with a half-breed necromancer | 50% |
 | Any other sentient creature | 25% |
 
-A willing death is worth five times its normal growth. Centaurs, merfolk and giants count as sentient alongside the four playable races.
+A willing death is worth five times its normal growth. A companion raised with Raise Dead is unwilling and feeds half its normal growth when it dies; the Apostate is the exception (see Reviving a companion). Centaurs, merfolk and giants count as sentient alongside the four playable races.
 
 ### One pool for health and magic
 
@@ -161,12 +161,12 @@ A companion can be brought back in three ways.
 | --- | --- |
 | Revival Flask | The companion is revived |
 | Revive Scroll | The companion is revived |
-| Raise Dead spell | Can be cast on a knocked-out companion. They return as a raised-dead zombie with all their skills and experience, count as an unwilling sacrifice, and are lost at the end of the battle. |
+| Raise Dead spell | Can be cast on a knocked-out companion. They return as a raised-dead zombie with all their skills and experience, count as an unwilling sacrifice, and are lost at the end of the battle. When they die, they feed the necromancer half their normal growth. |
 
 Two companions are exceptions to the Raise Dead rule.
 
 - **The Thrall** cannot be raised during battle and is never counted as a sacrifice. The necromancer must restore him while he is knocked out, or he is lost.
-- **The Apostate** is always counted as a willing sacrifice, unless the story sets specific exceptions. As his special ability he returns to his normal state after the battle, but he can be raised only once per battle. His attacks are weaker to compensate. In effect he is a life battery for the necromancer.
+- **The Apostate** is always counted as a willing sacrifice, unless the story sets specific exceptions. As a willing sacrifice, his death feeds five times his normal growth. He was a Cantor of the Hollow Choir, but his partial unmaking does not reduce what his death feeds, and the half-growth rule for raised companions does not apply to him. As his special ability he returns to his normal state after the battle, but he can be raised only once per battle. His attacks are weaker to compensate. In effect he is a life battery for the necromancer.
 
 ### Party control (proposed)
 

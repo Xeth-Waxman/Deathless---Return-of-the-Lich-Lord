@@ -59,7 +59,7 @@ The first slice is one fight in one room with placeholder art, and its only job 
 - **The necromancer.** One archetype, the Lich Mage, since it spends the pool hardest.
 - **The Lich Pool.** One bar for health and magic. A skill cannot be cast without enough life to pay for it.
 - **Three skills.** A damage spell on a scroll with limited uses, a damage-over-time spell, and Raise Dead level 1.
-- **Two companions.** The Thrall and the Apostate, with their Resolve and Void bars. Between them they exercise every revival rule.
+- **Two companions.** The Thrall and the Apostate, with their Resolve and Void bars. Between them they exercise almost every revival rule. The half-growth rule for other raised companions waits until more companions join.
 - **Enemies of mixed race.** Enough variety to show the 100%, 75% and 25% feeding rates.
 - **Pause and orders.** Pause at any time, give each character an order, and resume.
 - **Knock-out and revival.** The 3-turn window at 5 seconds a turn, a Revival Flask, and Raise Dead cast on a fallen companion.
