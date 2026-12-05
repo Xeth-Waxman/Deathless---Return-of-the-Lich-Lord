@@ -89,7 +89,7 @@ The necromancer has a single pool, the Lich Pool, that is both their health and 
 | A half-breed sharing only one parent race with a half-breed necromancer | 50% |
 | Any other sentient creature | 25% |
 
-A willing death is worth five times its normal growth. Among companions, only the Apostate's death counts as willing. A companion raised with Raise Dead is unwilling and feeds half its normal growth (half the usual rate for its race) when it dies, either by being killed while raised or at the end of that battle. The Apostate is the exception (see Reviving a companion). Centaurs, merfolk and giants count as sentient alongside the four playable races.
+A willing death is worth five times its normal growth. Among companions, only the Apostate's death counts as willing, and the Thrall's death feeds nothing. A companion raised with Raise Dead is unwilling and feeds half its normal growth (half the usual rate for its race) when it dies, either by being killed while raised or at the end of that battle. The Apostate is the exception (see Reviving a companion). Centaurs, merfolk and giants count as sentient alongside the four playable races.
 
 ### One pool for health and magic
 
@@ -151,7 +151,7 @@ The danger sits inside the fight, because the necromancer must kill fast enough 
 
 ### Fallen companions
 
-A companion who falls is knocked out first. If they stay knocked out for 3 turns, they die. A turn is 5 seconds of real-time play, so the window is 15 seconds. Their death fuels the necromancer, and the companion is lost for the rest of the campaign. The Apostate is the exception: he returns after the battle (see Reviving a companion).
+A companion who falls is knocked out first. If they stay knocked out for 3 turns, they die. A turn is 5 seconds of real-time play, so the window is 15 seconds. Their death fuels the necromancer, except the Thrall's, which feeds nothing, and the companion is lost for the rest of the campaign. The Apostate is the exception: he returns after the battle (see Reviving a companion).
 
 A companion's death never counts as willing and never feeds five times, whatever their approval. The Apostate is the only exception (see Reviving a companion).
 
@@ -167,7 +167,7 @@ A knocked-out companion can be revived, and a dead companion can be raised for t
 
 Two companions are exceptions to the Raise Dead rule.
 
-- **The Thrall** cannot be raised during battle and is never counted as a sacrifice. The necromancer must restore him while he is knocked out, or he is lost.
+- **The Thrall** cannot be raised during battle and is never counted as a sacrifice. The necromancer must restore him while he is knocked out, or he is lost. His death feeds the necromancer nothing.
 - **The Apostate** is always counted as a willing sacrifice, unless the story sets specific exceptions. As a willing sacrifice, his first death in a battle feeds five times his normal growth. That death happens when his 3-turn knock-out runs out. Raise Dead can then be cast on his body. He was a Cantor of the Hollow Choir, but his partial unmaking does not reduce what his death feeds, and the half-growth rule for raised companions does not apply to him. He can be raised only once per battle. If he is killed again while raised, that second death feeds nothing and he stays down for the rest of the battle. As his special ability he returns to his normal state after the battle, whether or not he was raised. His attacks are weaker to compensate. In effect he is a life battery for the necromancer.
 
 ### Party control (proposed)
