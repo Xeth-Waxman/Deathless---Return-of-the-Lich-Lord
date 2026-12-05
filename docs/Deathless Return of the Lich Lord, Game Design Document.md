@@ -89,7 +89,7 @@ The necromancer has a single pool, the Lich Pool, that is both their health and 
 | A half-breed sharing only one parent race with a half-breed necromancer | 50% |
 | Any other sentient creature | 25% |
 
-A willing death is worth five times its normal growth. A companion raised with Raise Dead is unwilling and feeds half its normal growth (half the usual rate for its race) when it dies, either by being killed while raised or at the end of that battle. The Apostate is the exception (see Reviving a companion). Centaurs, merfolk and giants count as sentient alongside the four playable races.
+A willing death is worth five times its normal growth. Among companions, only the Apostate's death counts as willing. A companion raised with Raise Dead is unwilling and feeds half its normal growth (half the usual rate for its race) when it dies, either by being killed while raised or at the end of that battle. The Apostate is the exception (see Reviving a companion). Centaurs, merfolk and giants count as sentient alongside the four playable races.
 
 ### One pool for health and magic
 
@@ -153,7 +153,7 @@ The danger sits inside the fight, because the necromancer must kill fast enough 
 
 A companion who falls is knocked out first. If they stay knocked out for 3 turns, they die. A turn is 5 seconds of real-time play, so the window is 15 seconds. Their death fuels the necromancer, and the companion is lost for the rest of the campaign. The Apostate is the exception: he returns after the battle (see Reviving a companion).
 
-Whether that death counts as willing, and so feeds the necromancer five times over, depends on the companion's relationship with the necromancer.
+A companion's death never counts as willing and never feeds five times, whatever their approval. The Apostate is the only exception (see Reviving a companion).
 
 ### Reviving a companion
 
@@ -279,7 +279,7 @@ Study is an order the player gives the Last Witness, like an attack. The Witness
 Each companion has a personal approval score, separate from public reputation.
 
 - **Leaving and betrayal.** A companion whose approval falls low enough may leave, or even betray the necromancer. It should be very difficult to finish the game without this happening at least once.
-- **Willing deaths.** Approval decides whether a companion's death counts as willing.
+- **Willing deaths.** Approval does not make a companion's death willing. Among companions, only the Apostate's death counts as willing.
 - **Secrets (proposed).** A companion with low approval who knows a secret is likely to expose it.
 
 | Companion | Values (proposed) | Dislikes (proposed) |
