@@ -1,37 +1,104 @@
-[gd_scene format=3]
+[gd_scene load_steps=12 format=3]
 
-[node name="Main" type="Control"]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[ext_resource type="Script" path="res://game/main.gd" id="1_main"]
 
-[node name="Background" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.08, 0.06, 0.1, 1)
+[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
+sky_top_color = Color(0.1, 0.08, 0.14, 1)
+sky_horizon_color = Color(0.22, 0.2, 0.26, 1)
+ground_bottom_color = Color(0.05, 0.04, 0.06, 1)
+ground_horizon_color = Color(0.22, 0.2, 0.26, 1)
 
-[node name="Title" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -300.0
-offset_top = -40.0
-offset_right = 300.0
-offset_bottom = 40.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 28
-text = "Deathless: Return of the Lich Lord
-(setup complete - no game yet)"
-horizontal_alignment = 1
-vertical_alignment = 1
+[sub_resource type="Sky" id="Sky_res"]
+sky_material = SubResource("Sky_mat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky_res")
+ambient_light_source = 3
+ambient_light_color = Color(0.6, 0.6, 0.7, 1)
+ambient_light_energy = 0.5
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="Floor_mat"]
+albedo_color = Color(0.42, 0.42, 0.44, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Floor_mesh"]
+material = SubResource("Floor_mat")
+size = Vector3(20.0, 0.2, 20.0)
+
+[sub_resource type="StandardMaterial3D" id="Wall_mat"]
+albedo_color = Color(0.3, 0.29, 0.32, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Wall_x_mesh"]
+material = SubResource("Wall_mat")
+size = Vector3(20.8, 1.0, 0.4)
+
+[sub_resource type="BoxMesh" id="Wall_z_mesh"]
+material = SubResource("Wall_mat")
+size = Vector3(0.4, 1.0, 20.0)
+
+[sub_resource type="StandardMaterial3D" id="Hero_mat"]
+albedo_color = Color(0.55, 0.25, 0.75, 1)
+roughness = 0.6
+
+[sub_resource type="CapsuleMesh" id="Hero_mesh"]
+material = SubResource("Hero_mat")
+radius = 0.4
+height = 1.8
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, 0.409576, -0.286788, 0.000000, 0.573576, 0.819152, 0.500000, -0.709406, 0.496732, 0, 10, 0)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(0.707107, -0.408244, 0.577353, 0.000000, 0.816501, 0.577345, -0.707107, -0.408244, 0.577353, 20.000000, 20.000000, 20.000000)
+projection = 1
+size = 18.0
+near = 0.1
+far = 100.0
+current = true
+
+[node name="Room" type="Node3D" parent="."]
+
+[node name="Floor" type="MeshInstance3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("Floor_mesh")
+
+[node name="WallNorth" type="MeshInstance3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -10.2)
+mesh = SubResource("Wall_x_mesh")
+
+[node name="WallSouth" type="MeshInstance3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 10.2)
+mesh = SubResource("Wall_x_mesh")
+
+[node name="WallWest" type="MeshInstance3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 0.5, 0)
+mesh = SubResource("Wall_z_mesh")
+
+[node name="WallEast" type="MeshInstance3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0.5, 0)
+mesh = SubResource("Wall_z_mesh")
+
+[node name="TestCharacter" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("Hero_mesh")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="ClockLabel" type="Label" parent="Hud"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 600.0
+offset_bottom = 80.0
+theme_override_font_sizes/font_size = 20
+text = "Turn 0"
