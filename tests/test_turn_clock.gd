@@ -35,10 +35,11 @@ func test_three_turns_last_fifteen_seconds() -> void:
 
 func test_advancing_in_small_steps_gives_the_same_time_as_one_big_step() -> void:
 	var stepped := TurnClock.new()
-	for i: int in range(37):
+	var ticks: int = TurnClock.ticks_in_turns(3) + 7
+	for i: int in range(ticks):
 		stepped.advance(1)
 	var jumped := TurnClock.new()
-	jumped.advance(37)
+	jumped.advance(ticks)
 	assert_eq(stepped.total_ticks(), jumped.total_ticks())
 	assert_eq(stepped.completed_turns(), 3)
 	assert_eq(stepped.ticks_into_current_turn(), 7)
@@ -54,9 +55,10 @@ func test_the_clock_cannot_be_moved_backwards() -> void:
 
 func test_the_clock_can_be_saved_and_restored_exactly() -> void:
 	var clock := TurnClock.new()
-	clock.advance(23)
+	var ticks: int = TurnClock.ticks_in_turns(2) + 3
+	clock.advance(ticks)
 	var restored: TurnClock = TurnClock.from_dict(clock.to_dict())
-	assert_eq(restored.total_ticks(), 23)
+	assert_eq(restored.total_ticks(), ticks)
 	assert_eq(restored.completed_turns(), 2)
 	assert_eq(restored.ticks_into_current_turn(), 3)
 

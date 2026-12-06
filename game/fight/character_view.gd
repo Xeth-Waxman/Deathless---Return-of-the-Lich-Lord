@@ -11,10 +11,15 @@ var _body: MeshInstance3D = MeshInstance3D.new()
 var _label: Label3D = Label3D.new()
 var _ring: MeshInstance3D = MeshInstance3D.new()
 var _marker: MeshInstance3D = MeshInstance3D.new()
+## Where the character stood before the rules' latest step. The drawing glides
+## from here to the rules' position, so movement looks smooth even though the
+## rules move in small jumps.
+var _step_start: Vector2 = Vector2.ZERO
 
 
 func setup(combatant: Combatant, colour: Color) -> void:
 	combatant_id = combatant.id
+	_step_start = combatant.position
 	name = combatant.id
 
 	var capsule := CapsuleMesh.new()
@@ -51,9 +56,18 @@ func setup(combatant: Combatant, colour: Color) -> void:
 	add_child(_marker)
 
 
-## Moves the drawing to match the rules.
-func sync(combatant: Combatant) -> void:
-	position = Vector3(combatant.position.x, 0.0, combatant.position.y)
+## Call just before the rules take a step, with where the character stands now.
+func begin_step(combatant: Combatant) -> void:
+	_step_start = combatant.position
+
+
+## Moves the drawing to match the rules. The drawing is placed step_progress
+## of the way (0 to 1) from where the character stood before the rules' latest
+## step to where the rules have them now. step_progress is the real time that
+## has passed since that step, as a share of one step.
+func sync(combatant: Combatant, step_progress: float = 1.0) -> void:
+	var shown: Vector2 = _step_start.lerp(combatant.position, clampf(step_progress, 0.0, 1.0))
+	position = Vector3(shown.x, 0.0, shown.y)
 	var target: Vector2 = combatant.destination()
 	_marker.global_position = Vector3(target.x, 0.03, target.y)
 	_marker.visible = _ring.visible and combatant.is_moving()

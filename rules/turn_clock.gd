@@ -12,9 +12,10 @@ extends RefCounted
 ## tells the clock how many ticks have passed.
 
 const SECONDS_PER_TURN: float = 5.0
-## Builder's choice, not a design decision: half-second ticks. Safe to change;
-## nothing outside this file should assume the number.
-const TICKS_PER_TURN: int = 10
+## Builder's choice, not a design decision: tenth-of-a-second ticks, small
+## enough that movement looks smooth. Safe to change; nothing outside this file
+## should assume the number.
+const TICKS_PER_TURN: int = 50
 const SECONDS_PER_TICK: float = SECONDS_PER_TURN / TICKS_PER_TURN
 
 var _total_ticks: int = 0

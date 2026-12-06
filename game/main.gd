@@ -52,9 +52,14 @@ func _process(delta: float) -> void:
 		var ticks: int = floori(_unspent_seconds / TurnClock.SECONDS_PER_TICK)
 		if ticks > 0:
 			_unspent_seconds -= ticks * TurnClock.SECONDS_PER_TICK
+			for view: CharacterView in _views:
+				view.begin_step(_battle.combatant(view.combatant_id))
 			_battle.advance(ticks)
+	# Draw everyone part-way into the latest step, so movement glides instead of
+	# jumping. The drawing trails the rules by less than one step.
+	var step_progress: float = _unspent_seconds / TurnClock.SECONDS_PER_TICK
 	for view: CharacterView in _views:
-		view.sync(_battle.combatant(view.combatant_id))
+		view.sync(_battle.combatant(view.combatant_id), step_progress)
 	var clock: TurnClock = _battle.clock
 	_clock_label.text = "Turn %d   (%.1f seconds)" % [clock.completed_turns() + 1, clock.elapsed_seconds()]
 	_pause_label.visible = _battle.is_paused()
@@ -64,8 +69,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _battle == null:
 		return
 	if event.is_action_pressed("pause_toggle"):
+		# Leftover time is kept, so the drawing holds still instead of twitching.
 		_battle.set_paused(not _battle.is_paused())
-		_unspent_seconds = 0.0
 		get_viewport().set_input_as_handled()
 		return
 	var click := event as InputEventMouseButton

@@ -95,3 +95,33 @@ func test_space_is_the_pause_key() -> void:
 		if key_event != null:
 			keys.append(key_event.physical_keycode)
 	assert_has(keys, KEY_SPACE)
+
+
+func test_a_walking_character_is_drawn_gliding_between_steps_instead_of_jumping() -> void:
+	var main: Node3D = _open_fight()
+	main.set_process(false)
+	var walker: Combatant = _battle(main).combatant("necromancer")
+	var view: CharacterView = main.get_node("necromancer")
+	_battle(main).order_move("necromancer", Vector2(6.0, 0.0))
+	var before: Vector2 = walker.position
+	# Real time worth one and a half rules steps passes in one frame.
+	main.call("_process", TurnClock.SECONDS_PER_TICK * 1.5)
+	var drawn := Vector2(view.position.x, view.position.z)
+	assert_ne(walker.position, before, "The rules took a step.")
+	assert_almost_eq(drawn.distance_to(before.lerp(walker.position, 0.5)), 0.0, 0.0001,
+		"Drawn half-way through the step, not at its end.")
+
+
+func test_pausing_does_not_make_walking_characters_twitch() -> void:
+	var main: Node3D = _open_fight()
+	main.set_process(false)
+	var view: CharacterView = main.get_node("necromancer")
+	_battle(main).order_move("necromancer", Vector2(6.0, 0.0))
+	main.call("_process", TurnClock.SECONDS_PER_TICK * 1.5)
+	var drawn_before := view.position
+	var space := InputEventAction.new()
+	space.action = "pause_toggle"
+	space.pressed = true
+	main.call("_unhandled_input", space)
+	main.call("_process", 0.5)
+	assert_eq(view.position, drawn_before)
