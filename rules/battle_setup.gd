@@ -12,6 +12,11 @@ class CharacterSetup:
 	var id: String = ""
 	var display_name: String = ""
 	var race: String = ""
+	## "male" or "female".
+	var sex: String = ""
+	## A height fixed by the fight file, in metres, or 0 to draw one at random
+	## when the fight starts.
+	var height: float = 0.0
 	var team: Combatant.Team = Combatant.Team.PARTY
 	var position: Vector2 = Vector2.ZERO
 	var speed_per_turn: float = 0.0
@@ -22,6 +27,8 @@ class CharacterSetup:
 var room_width: float = 0.0
 var room_depth: float = 0.0
 var obstacles: Array[Rect2] = []
+## Each obstacle's height in metres, in the same order as obstacles.
+var obstacle_heights: Array[float] = []
 var characters: Array[CharacterSetup] = []
 var errors: Array[String] = []
 ## The data this setup was read from, kept so a saved fight can rebuild it.
@@ -36,9 +43,10 @@ func is_valid() -> bool:
 ## such as a misspelt name, and is reported.
 const FIGHT_KEYS: Array[String] = ["name", "room", "characters"]
 const ROOM_KEYS: Array[String] = ["width", "depth", "obstacles"]
-const OBSTACLE_KEYS: Array[String] = ["x", "z", "width", "depth"]
-const CHARACTER_KEYS: Array[String] = ["id", "name", "race", "team", "x", "z", "speed_per_turn",
-	"health", "attacks"]
+const OBSTACLE_KEYS: Array[String] = ["x", "z", "width", "depth", "height"]
+## height may be left out, meaning it is drawn at random when the fight starts.
+const CHARACTER_KEYS: Array[String] = ["id", "name", "race", "sex", "team", "x", "z",
+	"speed_per_turn", "health", "attacks", "height"]
 ## Each attack's values. Times are in turns: 0.1 turn is half a second.
 ## cast_turns may be left out, meaning the attack lands at once.
 const ATTACK_KEYS: Array[String] = ["name", "damage", "reach", "cooldown_turns", "cast_turns"]
@@ -71,6 +79,7 @@ static func parse(data: Dictionary) -> BattleSetup:
 		if not floor_area.encloses(area):
 			setup.errors.append("%s reaches outside the room." % where)
 		setup.obstacles.append(area)
+		setup.obstacle_heights.append(_positive(obstacle, "height", where, setup.errors))
 	var character_list: Array = _array(data, "characters", "the fight", setup.errors)
 	if character_list.is_empty():
 		setup.errors.append("The fight has no characters.")
@@ -103,6 +112,11 @@ static func _read_character(entry: Dictionary, index: int, setup: BattleSetup,
 	character.race = _text(entry, "race", where, setup.errors)
 	if not character.race.is_empty() and not Races.is_valid(character.race):
 		setup.errors.append("%s has an unknown race \"%s\"." % [where, character.race])
+	character.sex = _text(entry, "sex", where, setup.errors)
+	if not character.sex.is_empty() and not Races.SEXES.has(character.sex):
+		setup.errors.append("%s has sex \"%s\"; it must be male or female." % [where, character.sex])
+	if entry.has("height"):
+		character.height = _positive(entry, "height", where, setup.errors)
 	var team: String = _text(entry, "team", where, setup.errors)
 	if team == "party":
 		character.team = Combatant.Team.PARTY

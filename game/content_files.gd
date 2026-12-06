@@ -4,6 +4,7 @@ extends RefCounted
 ## files is not a rule; the rules only ever see the data.
 
 const FIRST_FIGHT: String = "res://content/fights/first_fight.json"
+const BODY_SIZES: String = "res://content/races/body_sizes.json"
 
 
 ## The file's contents, or an empty set of values (with an error printed) if

@@ -160,6 +160,30 @@ These are starting values, to be tuned once the balance simulation exists.
 - A level 1 human necromancer kills a level 1 human caster enemy with two hits of Burn Soul.
 - Until archetypes are in the game, these targets apply to the Lich Lord in the test fight.
 
+### Height
+
+- **Every character has a sex (for the necromancer, the gender the player chooses) and a height.** Height is drawn at random from a bell curve (a normal distribution) for the character's race and sex, using the playthrough's seed, so the same seed always gives the same heights. Choosing the necromancer's sex is therefore a strategic choice as well as a personal one.
+- **The curve.** About two in three people are within 4% of the middle height; nobody is more than three times that (about 9 inches for a human man) from the middle. A fight's data file may fix a character's height instead, for example for a companion.
+- **Middle heights (starting values, to be tuned):**
+
+| Race | Male | Female |
+| --- | --- | --- |
+| Human | 6'0" (1.83 m) | 5'6" (1.68 m) |
+| Elf | 5'10" (1.78 m) | 5'6" (1.68 m) |
+| Orc | 7'6" (2.29 m) | 7'0" (2.13 m) |
+| Halfling | 5'0" (1.52 m) | 4'8" (1.42 m) |
+| Half-breeds | Halfway between the two parent races | Halfway between the two parent races |
+
+- **Eyes.** A character's eyes are at 93% of their height. Sight is measured from the eyes.
+
+### Sight
+
+- **A straight line between the eyes.** Two characters see each other when the straight line from one's eyes to the other's passes over every wall and block in the way. Every wall and block has a height. Where each character stands matters: a 7'6" orc close to a 6' wall can look over it at a halfling standing well back, but not at one hugging the wall, and not from far back.
+- **Sight works both ways.** The same line is used in both directions, so if one character can see another, the other can see them.
+- **Nothing goes through walls.** A character can attack only someone they can see, whether with a weapon or a spell. Ordered to attack someone they cannot see, they walk until they can.
+- **Each character sees only for themself.** One party member cannot act on what another sees, unless a spell or artifact allows it later. The player, commanding the whole party, sees on screen every enemy that at least one party member can see; an enemy nobody in the party can see is not shown and cannot be targeted.
+- **Enemies.** An enemy goes for the nearest party member it can see. An enemy that loses sight of its target goes to where it last saw them, and stops there if they are gone. An enemy that sees nobody waits where it is.
+
 ### Raised dead
 
 - **A permanent skill.** Raise Dead is always available and sits outside the randomized skills.
@@ -201,7 +225,8 @@ Two companions are exceptions to the Raise Dead rule.
 - **Selecting.** Left-clicking a member of the party selects them.
 - **Moving.** The player selects a character, then right-clicks a spot on the ground to send them there. Characters walk around walls and obstacles. A spot that cannot be stood on or reached sends them as close as they can get.
 - **Attacking.** Right-clicking an enemy sends the selected character to attack it. They walk into reach and keep attacking until it dies or they get a new order.
-- **Seeing behind walls.** A living character hidden behind a wall or block shows through it as a see-through outline, red for enemies and their own colour for the party, and can still be clicked there. The bodies of the dead show no outline.
+- **Seeing behind walls.** Where a wall or block stands between the camera and a living character, the character shows through it as a see-through outline, red for enemies and their own colour for the party, and can still be clicked there. Enemies are only drawn at all while a party member can see them (see "Sight"). The bodies of the dead show no outline.
+- **Names and heights.** Each character's name, race and height (in feet and inches) float above them.
 - **Pausing.** The Space bar pauses and resumes the fight. While paused no time passes, but orders can still be given.
 - **Choosing an attack.** Key 1 picks the selected character's weapon and key 2 picks Burn Soul. The character keeps using the chosen attack on their target until it dies or the player picks another. Every fight starts with the weapon chosen. Letting the player arrange these keys is planned for later.
 - **Skills and items.** The keys after these (3 onward) cast the selected character's skills. F uses a Revival Flask on the selected companion.

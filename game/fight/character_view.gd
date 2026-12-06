@@ -6,7 +6,6 @@ extends Node3D
 ## block hides a living character, their outline shows through it. It only
 ## shows the rules' state; it never changes it.
 
-const HEIGHT: float = 1.8
 const BAR_WIDTH: float = 1.0
 const BAR_HEIGHT: float = 0.12
 ## How long a hit flash lasts, in seconds of real time.
@@ -15,6 +14,8 @@ const FLASH_SECONDS: float = 0.15
 const INTERRUPT_SECONDS: float = 0.8
 
 var combatant_id: String = ""
+## How tall the character is drawn: their height in the rules, in metres.
+var _height: float = 1.8
 var _colour: Color = Color.WHITE
 var _skin: StandardMaterial3D = StandardMaterial3D.new()
 ## Drawn only where something stands in front of the body, so a character
@@ -50,10 +51,11 @@ func setup(combatant: Combatant, colour: Color) -> void:
 	_step_start = combatant.position
 	_seen_hit_tick = combatant.last_hit_tick
 	_seen_interrupt_tick = combatant.last_interrupt_tick
+	_height = combatant.height
 
 	var capsule := CapsuleMesh.new()
 	capsule.radius = BattleSetup.BODY_RADIUS
-	capsule.height = HEIGHT
+	capsule.height = _height
 	_skin.albedo_color = colour
 	_skin.roughness = 0.6
 	_hidden_outline.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -65,10 +67,11 @@ func setup(combatant: Combatant, colour: Color) -> void:
 	_skin.next_pass = _hidden_outline
 	capsule.material = _skin
 	_body.mesh = capsule
-	_body.position.y = HEIGHT / 2.0
+	_body.position.y = _height / 2.0
 	add_child(_body)
 
-	_name_text = "%s\n%s" % [combatant.display_name, Races.display_name(combatant.race)]
+	_name_text = "%s\n%s, %s" % [combatant.display_name, Races.display_name(combatant.race),
+		feet_and_inches(combatant.height)]
 	_label.text = _name_text
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_label.no_depth_test = true
@@ -77,10 +80,10 @@ func setup(combatant: Combatant, colour: Color) -> void:
 	_label.pixel_size = 0.01
 	_label.modulate = Color(1, 1, 1) if combatant.team == Combatant.Team.PARTY \
 		else Color(1, 0.75, 0.7)
-	_label.position.y = HEIGHT + 0.8
+	_label.position.y = _height + 0.8
 	add_child(_label)
 
-	_bar.position.y = HEIGHT + 0.3
+	_bar.position.y = _height + 0.3
 	add_child(_bar)
 	var bar_back := MeshInstance3D.new()
 	bar_back.mesh = _quad(Vector2(BAR_WIDTH + 0.06, BAR_HEIGHT + 0.06), Color(0, 0, 0, 0.7))
@@ -108,7 +111,7 @@ func setup(combatant: Combatant, colour: Color) -> void:
 	_interrupt_label.outline_size = 8
 	_interrupt_label.pixel_size = 0.01
 	_interrupt_label.modulate = Color(1.0, 0.85, 0.3)
-	_interrupt_label.position.y = HEIGHT + 1.45
+	_interrupt_label.position.y = _height + 1.45
 	_interrupt_label.visible = false
 	add_child(_interrupt_label)
 
@@ -187,6 +190,12 @@ func _show_dead() -> void:
 	_label.modulate.a = 0.6
 
 
+## A height in metres as the player reads it, such as 6'1".
+static func feet_and_inches(metres: float) -> String:
+	var inches: int = roundi(metres / 0.0254)
+	return "%d'%d\"" % [inches / 12, inches % 12]
+
+
 func is_shown_dead() -> bool:
 	return _shown_dead
 
@@ -204,7 +213,7 @@ func set_selected(selected: bool) -> void:
 
 ## The top and bottom of the body, for working out what the mouse is over.
 func head_point() -> Vector3:
-	return global_position + Vector3(0, HEIGHT if not _shown_dead else BattleSetup.BODY_RADIUS, 0)
+	return global_position + Vector3(0, _height if not _shown_dead else BattleSetup.BODY_RADIUS, 0)
 
 
 func foot_point() -> Vector3:
@@ -213,7 +222,7 @@ func foot_point() -> Vector3:
 
 ## The middle of the body, where attacks are drawn to and from.
 func chest_point() -> Vector3:
-	return global_position + Vector3(0, HEIGHT * 0.6 if not _shown_dead else 0.3, 0)
+	return global_position + Vector3(0, _height * 0.6 if not _shown_dead else 0.3, 0)
 
 
 static func _quad(size: Vector2, colour: Color, layer: int = 1) -> QuadMesh:

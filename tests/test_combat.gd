@@ -14,7 +14,7 @@ func _battle(characters: Array) -> Battle:
 		"characters": characters,
 	})
 	assert_true(setup.is_valid(), "Test setup should be valid: %s" % [setup.errors])
-	return Battle.start(setup)
+	return Movement.start(setup)
 
 
 func _turns(battle: Battle, turns: float) -> void:
@@ -328,17 +328,17 @@ func test_the_order_characters_are_listed_in_does_not_change_how_a_fight_goes() 
 func test_an_enemy_that_cannot_reach_its_target_comes_as_close_as_it_can_and_waits() -> void:
 	var setup: BattleSetup = BattleSetup.parse({
 		"room": {"width": 30, "depth": 30, "obstacles": [
-			{"x": 0, "z": -3, "width": 8, "depth": 1},
-			{"x": 0, "z": 3, "width": 8, "depth": 1},
-			{"x": -3.5, "z": 0, "width": 1, "depth": 5},
-			{"x": 3.5, "z": 0, "width": 1, "depth": 5},
+			{"x": 0, "z": -3, "width": 8, "depth": 1, "height": 1.0},
+			{"x": 0, "z": 3, "width": 8, "depth": 1, "height": 1.0},
+			{"x": -3.5, "z": 0, "width": 1, "depth": 5, "height": 1.0},
+			{"x": 3.5, "z": 0, "width": 1, "depth": 5, "height": 1.0},
 		]},
 		"characters": [
 			_fighter("walled_in", "party", 0, 0, {"health": 1000}),
 			_fighter("foe", "enemy", 0, 10),
 		],
 	})
-	var battle: Battle = Battle.start(setup)
+	var battle: Battle = Movement.start(setup)
 	_turns(battle, 3.0)
 	var foe: Combatant = battle.combatant("foe")
 	var resting_place: Vector2 = foe.position

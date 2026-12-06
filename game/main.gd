@@ -22,6 +22,10 @@ const ATTACK_ACTIONS: Array[StringName] = [&"attack_1", &"attack_2"]
 @onready var _attack_label: Label = $Hud/AttackLabel
 
 var _battle: Battle
+## The playthrough's seed, which decides everyone's height. 0 picks a new one
+## each time the game opens, until saved games exist. Tests set it so they get
+## the same heights every run.
+var playthrough_seed: int = 0
 var _views: Array[CharacterView] = []
 var _selected_id: String = ""
 var _unspent_seconds: float = 0.0
@@ -36,7 +40,12 @@ func _ready() -> void:
 	if not setup.is_valid():
 		push_error("The first fight's layout has problems: %s" % "; ".join(setup.errors))
 		return
-	_battle = Battle.start(setup)
+	var sizes: BodySizes = BodySizes.parse(ContentFiles.load_json(ContentFiles.BODY_SIZES))
+	if playthrough_seed == 0:
+		playthrough_seed = randi_range(1, 2147483647)
+	_battle = Battle.start(setup, sizes, playthrough_seed)
+	if _battle == null:
+		return
 	_camera.pan_limit = maxf(setup.room_width, setup.room_depth) / 2.0
 	var room := RoomView.new()
 	room.name = "Room"
@@ -74,6 +83,7 @@ func _process(delta: float) -> void:
 	var step_progress: float = _unspent_seconds / TurnClock.SECONDS_PER_TICK
 	for view: CharacterView in _views:
 		view.sync(_battle.combatant(view.combatant_id), step_progress)
+	_hide_unseen_enemies()
 	_draw_new_attacks()
 	var selected: Combatant = _battle.combatant(_selected_id)
 	if selected != null and not selected.is_alive():
@@ -172,12 +182,21 @@ func _add_beam(from: Vector3, to: Vector3, colour: Color) -> void:
 	get_tree().create_timer(BEAM_SECONDS).timeout.connect(beam.queue_free)
 
 
+## The player sees what any of the party can see: an enemy no party member can
+## see is not drawn and cannot be clicked. Bodies of the dead stay drawn.
+func _hide_unseen_enemies() -> void:
+	for view: CharacterView in _views:
+		var member: Combatant = _battle.combatant(view.combatant_id)
+		if member.team == Combatant.Team.ENEMY:
+			view.visible = not member.is_alive() or _battle.seen_by_party(member.id)
+
+
 func _show_selected_target() -> void:
 	var selected: Combatant = _battle.combatant(_selected_id)
 	var target: Combatant = null
 	if selected != null and selected.is_alive() and not selected.target_id.is_empty():
 		target = _battle.combatant(selected.target_id)
-	_target_ring.visible = target != null and target.is_alive()
+	_target_ring.visible = target != null and target.is_alive() and _view_of(target.id).visible
 	if _target_ring.visible:
 		var view: CharacterView = _view_of(target.id)
 		_target_ring.global_position = view.foot_point() + Vector3(0, 0.04, 0)
@@ -214,7 +233,7 @@ func _character_under(screen_point: Vector2, team: Combatant.Team) -> String:
 	var best_distance: float = INF
 	for view: CharacterView in _views:
 		var member: Combatant = _battle.combatant(view.combatant_id)
-		if member.team != team or not member.is_alive():
+		if member.team != team or not member.is_alive() or not view.visible:
 			continue
 		var foot: Vector2 = _camera.unproject_position(view.foot_point())
 		var head: Vector2 = _camera.unproject_position(view.head_point())

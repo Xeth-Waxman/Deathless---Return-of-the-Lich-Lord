@@ -24,10 +24,18 @@ var _deaths: Array[DeathEvent] = []
 var _paused: bool = false
 
 
-## Starts a fight from a checked setup. Returns null if the setup has errors.
-static func start(setup: BattleSetup) -> Battle:
-	if not setup.is_valid():
-		push_error("Battle cannot start from a setup with errors: %s" % "; ".join(setup.errors))
+## Starts a fight from a checked setup. Anyone without a fixed height is given
+## one drawn from the body sizes, using the playthrough's seed: the same seed
+## always gives the same heights. Returns null if the setup or the body sizes
+## have errors.
+static func start(setup: BattleSetup, sizes: BodySizes, seed: int) -> Battle:
+	var problems: Array[String] = setup.errors.duplicate()
+	problems.append_array(sizes.errors)
+	for character: BattleSetup.CharacterSetup in setup.characters:
+		if character.height <= 0.0 and not sizes.knows(character.race):
+			problems.append("no height is known for %s's race" % character.id)
+	if not problems.is_empty():
+		push_error("Battle cannot start from a setup with errors: %s" % "; ".join(problems))
 		return null
 	var battle := Battle.new()
 	battle._use_setup(setup)
@@ -36,6 +44,12 @@ static func start(setup: BattleSetup) -> Battle:
 		combatant.id = character.id
 		combatant.display_name = character.display_name
 		combatant.race = character.race
+		combatant.sex = character.sex
+		combatant.height = character.height
+		if combatant.height <= 0.0:
+			combatant.height = sizes.draw_height(character.race, character.sex,
+				height_stream(seed, character.id))
+		combatant.eye_height = combatant.height * sizes.eye_height_share
 		combatant.team = character.team
 		combatant.position = character.position
 		combatant.speed_per_turn = character.speed_per_turn
@@ -45,6 +59,15 @@ static func start(setup: BattleSetup) -> Battle:
 			combatant.attacks.append(Attack.from_dict(attack.to_dict()))
 		battle._combatants.append(combatant)
 	return battle
+
+
+## The random stream for one character's height. Each character has their own,
+## made from the playthrough's seed and their id, so adding someone to a fight
+## does not change anyone else's height.
+static func height_stream(seed: int, id: String) -> RandomNumberGenerator:
+	var stream := RandomNumberGenerator.new()
+	stream.seed = hash([seed, "heights", id])
+	return stream
 
 
 func _use_setup(setup: BattleSetup) -> void:
@@ -74,6 +97,28 @@ func deaths() -> Array[DeathEvent]:
 	return _deaths
 
 
+## Whether two living characters can see each other: the line between their
+## eyes passes over every block. Sight is always mutual.
+func can_see(viewer: Combatant, seen: Combatant) -> bool:
+	if not viewer.is_alive() or not seen.is_alive():
+		return false
+	return Sight.is_clear(viewer.position, viewer.eye_height, seen.position, seen.eye_height,
+		_setup.obstacles, _setup.obstacle_heights)
+
+
+## Whether any living member of the party can see this character. The player
+## sees what any of the party sees, though each character acts only on what
+## they see themself.
+func seen_by_party(id: String) -> bool:
+	var seen: Combatant = combatant(id)
+	if seen == null:
+		return false
+	for member: Combatant in _combatants:
+		if member.team == Combatant.Team.PARTY and can_see(member, seen):
+			return true
+	return false
+
+
 func is_walkable(point: Vector2) -> bool:
 	return _nav.is_walkable(point)
 
@@ -101,9 +146,10 @@ func order_move(id: String, target: Vector2) -> bool:
 	return true
 
 
-## Sends a living party member to attack a living enemy. They walk into reach
-## and keep attacking until the enemy dies or they get a new order.
-## Returns whether the order was taken.
+## Sends a living party member to attack a living enemy that someone in the
+## party can see. If the attacker cannot see it themself, they head for where
+## it stands now. They walk until they can see it and it is in reach, and keep
+## attacking until it dies or they get a new order. Returns whether taken.
 func order_attack(id: String, target_id: String) -> bool:
 	var attacker: Combatant = combatant(id)
 	var target: Combatant = combatant(target_id)
@@ -113,7 +159,13 @@ func order_attack(id: String, target_id: String) -> bool:
 		return false
 	if target.team == attacker.team or not target.is_alive():
 		return false
+	if not seen_by_party(target_id):
+		return false
 	_set_target(attacker, target_id, false)
+	attacker.target_last_seen = target.position
+	# Head for where the target stands now, even if the order repeats one
+	# already under way.
+	attacker.has_chase_point = false
 	attacker.path.clear()
 	return true
 
@@ -165,9 +217,11 @@ func _step() -> void:
 	_keep_apart()
 
 
-## Enemies go for the nearest living member of the party, and look again every
-## RETARGET_TICKS in case someone else has come closer. An idle party member,
-## with no orders, fights back against an enemy within their reach.
+## Enemies go for the nearest living member of the party they can see, and
+## look again every RETARGET_TICKS in case someone else has come closer. An
+## enemy that sees nobody keeps after the target it had, or waits. An idle
+## party member, with no orders, fights back against an enemy they can see
+## within their reach.
 func _choose_targets() -> void:
 	var look_again: bool = clock.total_ticks() % RETARGET_TICKS == 0
 	for fighter: Combatant in _combatants:
@@ -176,19 +230,22 @@ func _choose_targets() -> void:
 		if fighter.team == Combatant.Team.ENEMY:
 			if _living_target(fighter) != null and not look_again:
 				continue
-			var nearest: Combatant = _nearest_living(fighter, Combatant.Team.PARTY, INF)
+			var nearest: Combatant = _nearest_seen(fighter, Combatant.Team.PARTY, INF)
 			if nearest == null:
-				fighter.target_id = ""
+				if _living_target(fighter) == null:
+					fighter.target_id = ""
 			elif nearest.id != fighter.target_id:
 				_set_target(fighter, nearest.id, false)
+				fighter.target_last_seen = nearest.position
 		elif _living_target(fighter) == null:
 			fighter.target_id = ""
 			fighter.auto_target = false
 			if not fighter.is_moving():
-				var in_reach: Combatant = _nearest_living(fighter, Combatant.Team.ENEMY,
+				var in_reach: Combatant = _nearest_seen(fighter, Combatant.Team.ENEMY,
 					fighter.current_attack().reach)
 				if in_reach != null:
 					_set_target(fighter, in_reach.id, true)
+					fighter.target_last_seen = in_reach.position
 
 
 ## Points a fighter at a target. Repeating an order on the target already being
@@ -211,12 +268,13 @@ func _living_target(fighter: Combatant) -> Combatant:
 	return target
 
 
-## The nearest living member of a team within a distance, or null.
-func _nearest_living(from: Combatant, team: Combatant.Team, within: float) -> Combatant:
+## The nearest living member of a team that a character can see, within a
+## distance, or null.
+func _nearest_seen(from: Combatant, team: Combatant.Team, within: float) -> Combatant:
 	var best: Combatant = null
 	var best_distance: float = within
 	for candidate: Combatant in _combatants:
-		if candidate.team != team or not candidate.is_alive():
+		if candidate.team != team or not can_see(from, candidate):
 			continue
 		var distance: float = from.position.distance_to(candidate.position)
 		if distance <= best_distance:
@@ -225,14 +283,20 @@ func _nearest_living(from: Combatant, team: Combatant.Team, within: float) -> Co
 	return best
 
 
-## Closes in on the target, or attacks if in reach and ready. An attack with a
-## cast time is begun first and lands when the cast finishes. Returns whether
-## a blow lands this tick. A target the character picked themself is let go
-## once it is out of reach. A new route is planned only when the target has
-## moved, so a target that cannot be reached is not re-planned every tick.
+## Closes in on the target, or attacks if it can be seen, is in reach and the
+## attacker is ready. Nothing is attacked through a wall. An attack with a cast
+## time is begun first and lands when the cast finishes. Returns whether a
+## blow lands this tick. A target that cannot be seen is followed to where it
+## was last seen, and let go if it is not there. A target the character picked
+## themself is let go once it is out of reach or sight. A new route is planned
+## only when the place being headed for has moved, so a target that cannot be
+## reached is not re-planned every tick.
 func _pursue(fighter: Combatant, target: Combatant) -> bool:
 	var attack: Attack = fighter.current_attack()
-	if fighter.position.distance_to(target.position) <= attack.reach:
+	var sees: bool = can_see(fighter, target)
+	if sees:
+		fighter.target_last_seen = target.position
+	if sees and fighter.position.distance_to(target.position) <= attack.reach:
 		fighter.path.clear()
 		fighter.has_chase_point = false
 		if fighter.is_casting():
@@ -247,15 +311,29 @@ func _pursue(fighter: Combatant, target: Combatant) -> bool:
 		return true
 	fighter.casting_left = 0
 	if fighter.auto_target:
-		fighter.target_id = ""
-		fighter.auto_target = false
+		_let_go(fighter)
 		return false
+	if not sees and fighter.has_chase_point and not fighter.is_moving() \
+			and fighter.chase_point == fighter.target_last_seen:
+		# Reached where the target was last seen, or as close as possible, and it
+		# is not in sight.
+		_let_go(fighter)
+		return false
+	var goal: Vector2 = target.position if sees else fighter.target_last_seen
 	if not fighter.has_chase_point \
-			or fighter.chase_point.distance_to(target.position) > RECHASE_DISTANCE:
-		fighter.path = _nav.find_path(fighter.position, target.position)
-		fighter.chase_point = target.position
+			or fighter.chase_point.distance_to(goal) > RECHASE_DISTANCE \
+			or (not sees and fighter.chase_point != goal):
+		fighter.path = _nav.find_path(fighter.position, goal)
+		fighter.chase_point = goal
 		fighter.has_chase_point = true
 	return false
+
+
+func _let_go(fighter: Combatant) -> void:
+	fighter.target_id = ""
+	fighter.auto_target = false
+	fighter.has_chase_point = false
+	fighter.path.clear()
 
 
 ## Lands every blow of a tick together, interrupts anyone struck mid-cast,

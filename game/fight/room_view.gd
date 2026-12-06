@@ -1,11 +1,10 @@
 class_name RoomView
 extends Node3D
 ## Draws a fight's room from its layout: the floor, the outer walls and the
-## obstacles inside.
+## obstacles inside, each as tall as the layout says.
 
 const WALL_HEIGHT: float = 1.0
 const WALL_THICKNESS: float = 0.4
-const OBSTACLE_HEIGHT: float = 1.4
 
 
 func build(setup: BattleSetup) -> void:
@@ -24,10 +23,12 @@ func build(setup: BattleSetup) -> void:
 	_box(Vector3(WALL_THICKNESS, WALL_HEIGHT, depth), Vector3(-outer_x, WALL_HEIGHT / 2.0, 0), wall_paint)
 	_box(Vector3(WALL_THICKNESS, WALL_HEIGHT, depth), Vector3(outer_x, WALL_HEIGHT / 2.0, 0), wall_paint)
 
-	for obstacle: Rect2 in setup.obstacles:
+	for index: int in range(setup.obstacles.size()):
+		var obstacle: Rect2 = setup.obstacles[index]
+		var height: float = setup.obstacle_heights[index]
 		var centre: Vector2 = obstacle.get_center()
-		_box(Vector3(obstacle.size.x, OBSTACLE_HEIGHT, obstacle.size.y),
-			Vector3(centre.x, OBSTACLE_HEIGHT / 2.0, centre.y), obstacle_paint)
+		_box(Vector3(obstacle.size.x, height, obstacle.size.y),
+			Vector3(centre.x, height / 2.0, centre.y), obstacle_paint)
 
 
 func _box(size: Vector3, where: Vector3, paint: StandardMaterial3D) -> void:

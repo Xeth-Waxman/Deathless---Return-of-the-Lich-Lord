@@ -1,0 +1,11 @@
+{
+	"spread": 0.04,
+	"furthest_spreads": 3,
+	"eye_height_share": 0.93,
+	"middle_heights": {
+		"human": {"male": 1.83, "female": 1.68},
+		"elf": {"male": 1.78, "female": 1.68},
+		"orc": {"male": 2.29, "female": 2.13},
+		"halfling": {"male": 1.52, "female": 1.42}
+	}
+}

@@ -7,6 +7,7 @@ const MAIN_SCENE: PackedScene = preload("res://game/main.tscn")
 
 func _open_fight() -> Node3D:
 	var main: Node3D = MAIN_SCENE.instantiate()
+	main.set("playthrough_seed", 1)
 	add_child_autofree(main)
 	return main
 
@@ -138,14 +139,14 @@ func test_right_clicking_an_enemy_hidden_behind_a_block_attacks_it() -> void:
 	main.set_process(false)
 	var brute: Combatant = _battle(main).combatant("brute")
 	# Just behind the first block in the room, as the camera sees it.
-	var footprint: Rect2 = BattleSetup.parse(
-		ContentFiles.load_json(ContentFiles.FIRST_FIGHT)).obstacles[0]
+	var layout: BattleSetup = BattleSetup.parse(ContentFiles.load_json(ContentFiles.FIRST_FIGHT))
+	var footprint: Rect2 = layout.obstacles[0]
 	brute.position = Vector2(footprint.get_center().x, footprint.position.y - 0.5)
 	var view: CharacterView = main.get_node("brute")
 	view.begin_step(brute)
 	main.call("_process", 0.0)
 	var block := AABB(Vector3(footprint.position.x, 0.0, footprint.position.y),
-		Vector3(footprint.size.x, RoomView.OBSTACLE_HEIGHT, footprint.size.y))
+		Vector3(footprint.size.x, layout.obstacle_heights[0], footprint.size.y))
 	var at: Vector2 = _body_point(main, "brute")
 	var from: Vector3 = _camera(main).project_ray_origin(at)
 	var to: Vector3 = Vector3(brute.position.x, 0.9, brute.position.y)
@@ -164,6 +165,41 @@ func test_a_living_character_hidden_behind_a_wall_shows_as_an_outline_and_a_body
 	main.call("_process", 0.0)
 	assert_true(view.is_shown_dead())
 	assert_false(view.shows_outline_through_walls())
+
+
+func test_an_enemy_no_party_member_can_see_is_not_drawn_and_cannot_be_clicked() -> void:
+	var main: Node3D = _open_fight()
+	main.set_process(false)
+	main.call("_process", 0.0)
+	assert_false(_battle(main).seen_by_party("cutpurse"), "The halfling starts hidden.")
+	var view: CharacterView = main.get_node("cutpurse")
+	assert_false(view.visible)
+	_click(main, MOUSE_BUTTON_RIGHT, _body_point(main, "cutpurse"))
+	assert_ne(_battle(main).combatant("necromancer").target_id, "cutpurse")
+
+
+func test_an_enemy_appears_once_a_party_member_can_see_it() -> void:
+	var main: Node3D = _open_fight()
+	main.set_process(false)
+	var cutpurse: Combatant = _battle(main).combatant("cutpurse")
+	cutpurse.position = Vector2(5.0, 3.0)
+	main.call("_process", 0.0)
+	assert_true(_battle(main).seen_by_party("cutpurse"))
+	assert_true((main.get_node("cutpurse") as CharacterView).visible)
+
+
+func test_each_character_is_drawn_as_tall_as_they_are() -> void:
+	var main: Node3D = _open_fight()
+	for id: String in ["brute", "cutpurse"]:
+		var view: CharacterView = main.get_node(id)
+		var height: float = view.head_point().y - view.foot_point().y
+		assert_almost_eq(height, _battle(main).combatant(id).height, 0.001)
+
+
+func test_heights_are_shown_to_the_player_in_feet_and_inches() -> void:
+	assert_eq(CharacterView.feet_and_inches(1.83), "6'0\"")
+	assert_eq(CharacterView.feet_and_inches(1.68), "5'6\"")
+	assert_eq(CharacterView.feet_and_inches(2.29), "7'6\"")
 
 
 func test_a_character_is_drawn_lying_down_once_dead() -> void:

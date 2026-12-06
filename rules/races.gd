@@ -15,6 +15,9 @@ const HALF_BREEDS: Array[String] = [
 ## Other sentient races, who appear in the world but are not playable.
 const OTHER_SENTIENT: Array[String] = ["centaur", "merfolk", "giant"]
 
+## A character's sex. Each sex has its own range of heights.
+const SEXES: Array[String] = ["male", "female"]
+
 
 static func is_valid(race: String) -> bool:
 	return PLAYABLE.has(race) or HALF_BREEDS.has(race) \
@@ -30,3 +33,12 @@ static func display_name(race: String) -> String:
 	if is_half_breed(race):
 		return race.left(1).to_upper() + race.substr(1) + " half-breed"
 	return race.capitalize()
+
+
+## The two parent races of a half-breed, such as ["human", "orc"], or just the
+## race itself for anyone else.
+static func parents(race: String) -> Array[String]:
+	if is_half_breed(race):
+		var parts: PackedStringArray = race.split("-")
+		return [parts[0], parts[1]]
+	return [race]

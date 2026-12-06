@@ -1,6 +1,8 @@
 extends GutTest
 ## Races, and the checks every fight layout file must pass.
 
+const Movement = preload("res://tests/test_movement.gd")
+
 
 func _first_fight() -> BattleSetup:
 	return BattleSetup.parse(ContentFiles.load_json(ContentFiles.FIRST_FIGHT))
@@ -9,14 +11,14 @@ func _first_fight() -> BattleSetup:
 func _one_character(character: Dictionary) -> BattleSetup:
 	return BattleSetup.parse({
 		"room": {"width": 10, "depth": 10, "obstacles": [
-			{"x": 3, "z": 3, "width": 2, "depth": 2},
+			{"x": 3, "z": 3, "width": 2, "depth": 2, "height": 2.0},
 		]},
 		"characters": [character],
 	})
 
 
 func _hero(changes: Dictionary) -> Dictionary:
-	var hero: Dictionary = {"id": "hero", "name": "Hero", "race": "human",
+	var hero: Dictionary = {"id": "hero", "name": "Hero", "race": "human", "sex": "male",
 		"team": "party", "x": 0, "z": 0, "speed_per_turn": 10, "health": 50,
 		"attacks": [{"name": "Strike", "damage": 5, "reach": 1.3, "cooldown_turns": 0.3}]}
 	hero.merge(changes, true)
@@ -172,7 +174,7 @@ func test_a_misspelt_value_in_a_layout_file_is_rejected() -> void:
 func test_an_obstacle_reaching_outside_the_room_is_rejected() -> void:
 	var setup: BattleSetup = BattleSetup.parse({
 		"room": {"width": 10, "depth": 10, "obstacles": [
-			{"x": 5, "z": 0, "width": 2, "depth": 2},
+			{"x": 5, "z": 0, "width": 2, "depth": 2, "height": 2.0},
 		]},
 		"characters": [_hero({})],
 	})
@@ -225,5 +227,5 @@ func test_two_characters_with_the_same_id_are_rejected() -> void:
 
 func test_a_fight_with_errors_in_its_layout_cannot_start() -> void:
 	var setup: BattleSetup = _one_character(_hero({"team": "neutral"}))
-	assert_null(Battle.start(setup))
+	assert_null(Movement.start(setup))
 	assert_push_error("cannot start")

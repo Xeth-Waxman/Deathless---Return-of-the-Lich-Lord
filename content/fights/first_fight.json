@@ -4,33 +4,36 @@
 		"width": 20,
 		"depth": 20,
 		"obstacles": [
-			{"x": -2.5, "z": 1.5, "width": 7, "depth": 0.8},
-			{"x": 4, "z": -3.5, "width": 2, "depth": 2},
-			{"x": -6, "z": 6, "width": 1.5, "depth": 1.5}
+			{"x": -2.5, "z": 1.5, "width": 7, "depth": 0.8, "height": 1.85},
+			{"x": 4, "z": -3.5, "width": 2, "depth": 2, "height": 1.0},
+			{"x": -6, "z": 6, "width": 1.5, "depth": 1.5, "height": 1.0}
 		]
 	},
 	"characters": [
-		{"id": "necromancer", "name": "The Lich Lord", "race": "human", "team": "party", "x": 6, "z": 6, "speed_per_turn": 17.5, "health": 100, "attacks": [
+		{"id": "necromancer", "name": "The Lich Lord", "race": "human", "sex": "male", "team": "party", "x": 6, "z": 6, "speed_per_turn": 17.5, "health": 100, "attacks": [
 			{"name": "Staff", "damage": 4, "reach": 1.3, "cooldown_turns": 0.3},
 			{"name": "Burn Soul", "damage": 20, "reach": 15, "cooldown_turns": 0.3, "cast_turns": 0.1}
 		]},
-		{"id": "thrall", "name": "The Thrall", "race": "human", "team": "party", "x": 4, "z": 7.5, "speed_per_turn": 17.5, "health": 150, "attacks": [
+		{"id": "thrall", "name": "The Thrall", "race": "human", "sex": "male", "team": "party", "x": 4, "z": 7.5, "speed_per_turn": 17.5, "health": 150, "attacks": [
 			{"name": "Strike", "damage": 12, "reach": 1.3, "cooldown_turns": 0.3}
 		]},
-		{"id": "apostate", "name": "The Apostate", "race": "elf", "team": "party", "x": 7.5, "z": 4, "speed_per_turn": 17.5, "health": 60, "attacks": [
+		{"id": "apostate", "name": "The Apostate", "race": "elf", "sex": "male", "team": "party", "x": 7.5, "z": 4, "speed_per_turn": 17.5, "health": 60, "attacks": [
 			{"name": "Bolt", "damage": 5, "reach": 6, "cooldown_turns": 0.3}
 		]},
-		{"id": "bandit_1", "name": "Bandit", "race": "human", "team": "enemy", "x": -5, "z": -5, "speed_per_turn": 17.5, "health": 55, "attacks": [
+		{"id": "bandit_1", "name": "Bandit", "race": "human", "sex": "male", "team": "enemy", "x": -5, "z": -5, "speed_per_turn": 17.5, "health": 55, "attacks": [
 			{"name": "Strike", "damage": 4, "reach": 1.3, "cooldown_turns": 0.3}
 		]},
-		{"id": "hexer", "name": "Bandit Hexer", "race": "human", "team": "enemy", "x": -2, "z": -7, "speed_per_turn": 17.5, "health": 35, "attacks": [
+		{"id": "hexer", "name": "Bandit Hexer", "race": "human", "sex": "female", "team": "enemy", "x": -2, "z": -7, "speed_per_turn": 17.5, "health": 35, "attacks": [
 			{"name": "Hex Bolt", "damage": 3, "reach": 8, "cooldown_turns": 0.3}
 		]},
-		{"id": "raider", "name": "Raider", "race": "human-orc", "team": "enemy", "x": -7, "z": -2, "speed_per_turn": 17.5, "health": 70, "attacks": [
+		{"id": "raider", "name": "Raider", "race": "human-orc", "sex": "female", "team": "enemy", "x": 2, "z": -5.5, "speed_per_turn": 17.5, "health": 70, "attacks": [
 			{"name": "Strike", "damage": 5, "reach": 1.3, "cooldown_turns": 0.3}
 		]},
-		{"id": "brute", "name": "Brute", "race": "orc", "team": "enemy", "x": -1, "z": -3.5, "speed_per_turn": 17.5, "health": 90, "attacks": [
+		{"id": "brute", "name": "Brute", "race": "orc", "sex": "male", "team": "enemy", "x": -4, "z": 0.5, "speed_per_turn": 17.5, "health": 90, "attacks": [
 			{"name": "Strike", "damage": 7, "reach": 1.3, "cooldown_turns": 0.4}
+		]},
+		{"id": "cutpurse", "name": "Cutpurse", "race": "halfling", "sex": "male", "team": "enemy", "x": -1.5, "z": 0.5, "speed_per_turn": 17.5, "health": 40, "attacks": [
+			{"name": "Knife", "damage": 4, "reach": 1.3, "cooldown_turns": 0.3}
 		]}
 	]
 }

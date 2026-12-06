@@ -8,6 +8,11 @@ enum Team { PARTY, ENEMY }
 var id: String = ""
 var display_name: String = ""
 var race: String = ""
+var sex: String = ""
+## How tall the character stands, in metres.
+var height: float = 0.0
+## How high their eyes are, in metres. Sight runs from eye to eye.
+var eye_height: float = 0.0
 var team: Team = Team.PARTY
 var position: Vector2 = Vector2.ZERO
 ## Walking speed, in metres per turn.
@@ -28,6 +33,9 @@ var cooldown_remaining: int = 0
 var casting_left: int = 0
 ## Who this character is attacking, or "" for nobody.
 var target_id: String = ""
+## Where the character last saw their target, or was told it stood. They head
+## there when they cannot see it.
+var target_last_seen: Vector2 = Vector2.ZERO
 ## True when the target was picked by the character themself (a party member
 ## fighting back), not ordered by the player. Such a target is dropped once it
 ## is out of reach, instead of being chased.
@@ -80,6 +88,9 @@ func to_dict() -> Dictionary:
 		"id": id,
 		"name": display_name,
 		"race": race,
+		"sex": sex,
+		"height": height,
+		"eye_height": eye_height,
 		"team": "party" if team == Team.PARTY else "enemy",
 		"position": [position.x, position.y],
 		"speed_per_turn": speed_per_turn,
@@ -91,6 +102,7 @@ func to_dict() -> Dictionary:
 		"cooldown_remaining": cooldown_remaining,
 		"casting_left": casting_left,
 		"target_id": target_id,
+		"target_last_seen": [target_last_seen.x, target_last_seen.y],
 		"auto_target": auto_target,
 		"chase_point": [chase_point.x, chase_point.y],
 		"has_chase_point": has_chase_point,
@@ -106,6 +118,9 @@ static func from_dict(data: Dictionary) -> Combatant:
 	combatant.id = str(data.get("id", ""))
 	combatant.display_name = str(data.get("name", ""))
 	combatant.race = str(data.get("race", ""))
+	combatant.sex = str(data.get("sex", ""))
+	combatant.height = float(data.get("height", 0.0))
+	combatant.eye_height = float(data.get("eye_height", 0.0))
 	combatant.team = Team.PARTY if str(data.get("team", "party")) == "party" else Team.ENEMY
 	combatant.position = _point(data.get("position", [0.0, 0.0]))
 	combatant.speed_per_turn = float(data.get("speed_per_turn", 0.0))
@@ -126,6 +141,7 @@ static func from_dict(data: Dictionary) -> Combatant:
 	combatant.cooldown_remaining = int(data.get("cooldown_remaining", 0))
 	combatant.casting_left = int(data.get("casting_left", 0))
 	combatant.target_id = str(data.get("target_id", ""))
+	combatant.target_last_seen = _point(data.get("target_last_seen", [0.0, 0.0]))
 	combatant.auto_target = bool(data.get("auto_target", false))
 	combatant.chase_point = _point(data.get("chase_point", [0.0, 0.0]))
 	combatant.has_chase_point = bool(data.get("has_chase_point", false))
