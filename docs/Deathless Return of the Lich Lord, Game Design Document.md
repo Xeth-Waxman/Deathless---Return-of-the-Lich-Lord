@@ -142,7 +142,8 @@ The danger sits inside the fight, because the necromancer must kill fast enough 
 
 ### Basic attacks
 
-- **Burn Soul.** The Lich Lord's basic attack is Burn Soul. It is free: it costs no life from the Lich Pool.
+- **Burn Soul.** Whatever the archetype, the Lich Lord's basic attack is Burn Soul. It is free: it costs no life from the Lich Pool.
+- **A melee weapon.** Every archetype also carries a basic melee weapon, so the Lich Lord has some protection up close. The Lich Priest and the Lich Mage carry a staff; the Lich Knight carries a longsword, which is more powerful than the staff.
 
 ### Raised dead
 
