@@ -1,6 +1,7 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://game/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://game/camera/iso_camera.gd" id="2_cam"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
 sky_top_color = Color(0.1, 0.08, 0.14, 1)
@@ -60,9 +61,10 @@ light_energy = 1.1
 shadow_enabled = true
 
 [node name="Camera" type="Camera3D" parent="."]
-transform = Transform3D(0.707107, -0.408244, 0.577353, 0.000000, 0.816501, 0.577345, -0.707107, -0.408244, 0.577353, 20.000000, 20.000000, 20.000000)
+transform = Transform3D(0.707107, -0.353553, 0.612372, 0.000000, 0.866025, 0.500000, -0.707107, -0.353553, 0.612372, 24.494897, 20.000000, 24.494897)
 projection = 1
 size = 18.0
+script = ExtResource("2_cam")
 near = 0.1
 far = 100.0
 current = true
