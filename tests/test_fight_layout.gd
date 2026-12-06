@@ -18,7 +18,7 @@ func _one_character(character: Dictionary) -> BattleSetup:
 func _hero(changes: Dictionary) -> Dictionary:
 	var hero: Dictionary = {"id": "hero", "name": "Hero", "race": "human",
 		"team": "party", "x": 0, "z": 0, "speed_per_turn": 10, "health": 50,
-		"attack_damage": 5, "attack_range": 1.3, "attack_cooldown_turns": 0.3}
+		"attacks": [{"name": "Strike", "damage": 5, "reach": 1.3, "cooldown_turns": 0.3}]}
 	hero.merge(changes, true)
 	return hero
 
@@ -47,19 +47,52 @@ func test_in_the_first_fight_the_necromancer_and_the_thrall_are_human_and_the_ap
 	assert_eq(races.get("thrall"), "human")
 
 
-func test_the_lich_lords_basic_attack_is_called_burn_soul() -> void:
+func _first_fight_character(id: String) -> BattleSetup.CharacterSetup:
 	for character: BattleSetup.CharacterSetup in _first_fight().characters:
-		if character.id == "necromancer":
-			assert_eq(character.attack_name, "Burn Soul")
-			return
-	fail_test("The first fight has no necromancer.")
+		if character.id == id:
+			return character
+	return null
 
 
-func test_a_basic_attack_may_be_left_unnamed_but_not_given_an_empty_name() -> void:
-	var unnamed: BattleSetup = _one_character(_hero({}))
-	assert_true(unnamed.is_valid())
-	assert_eq(unnamed.characters[0].attack_name, "")
-	assert_false(_one_character(_hero({"attack_name": ""})).is_valid())
+func _with_attack(changes: Dictionary) -> Dictionary:
+	var attack: Dictionary = {"name": "Strike", "damage": 5, "reach": 1.3, "cooldown_turns": 0.3}
+	attack.merge(changes, true)
+	return _hero({"attacks": [attack]})
+
+
+func test_the_lich_lord_has_a_staff_on_key_1_and_burn_soul_on_key_2() -> void:
+	var lich_lord: BattleSetup.CharacterSetup = _first_fight_character("necromancer")
+	assert_eq(lich_lord.attacks.size(), 2)
+	assert_eq(lich_lord.attacks[0].attack_name, "Staff")
+	assert_eq(lich_lord.attacks[1].attack_name, "Burn Soul")
+
+
+func test_in_the_first_fight_the_lich_lords_burn_soul_hits_harder_than_their_staff() -> void:
+	var lich_lord: BattleSetup.CharacterSetup = _first_fight_character("necromancer")
+	assert_gt(lich_lord.attacks[1].damage, lich_lord.attacks[0].damage)
+
+
+func test_burn_soul_takes_half_a_second_to_cast_and_the_staff_strikes_at_once() -> void:
+	var lich_lord: BattleSetup.CharacterSetup = _first_fight_character("necromancer")
+	assert_almost_eq(lich_lord.attacks[1].cast_ticks * TurnClock.SECONDS_PER_TICK, 0.5, 0.0001)
+	assert_eq(lich_lord.attacks[0].cast_ticks, 0)
+
+
+func test_every_attack_needs_a_name() -> void:
+	var attack: Dictionary = {"damage": 5, "reach": 1.3, "cooldown_turns": 0.3}
+	assert_false(_one_character(_hero({"attacks": [attack]})).is_valid())
+	assert_false(_one_character(_with_attack({"name": ""})).is_valid())
+
+
+func test_every_character_needs_at_least_one_attack() -> void:
+	assert_false(_one_character(_hero({"attacks": []})).is_valid())
+	var hero: Dictionary = _hero({})
+	hero.erase("attacks")
+	assert_false(_one_character(hero).is_valid())
+
+
+func test_a_cast_time_cannot_be_negative() -> void:
+	assert_false(_one_character(_with_attack({"cast_turns": -0.1})).is_valid())
 
 
 func test_the_first_fight_has_human_half_human_and_other_race_enemies() -> void:
@@ -110,18 +143,24 @@ func test_a_character_missing_a_value_is_rejected() -> void:
 	assert_false(_one_character(hero).is_valid())
 
 
-func test_every_character_needs_health_damage_reach_and_time_between_attacks() -> void:
-	for key: String in ["health", "attack_damage", "attack_range", "attack_cooldown_turns"]:
-		var hero: Dictionary = _hero({})
-		hero.erase(key)
-		assert_false(_one_character(hero).is_valid(), "Missing %s should be rejected." % key)
-		assert_false(_one_character(_hero({key: 0})).is_valid(), "Zero %s should be rejected." % key)
+func test_every_character_needs_health_and_every_attack_needs_damage_reach_and_time_between_attacks() -> void:
+	var hero: Dictionary = _hero({})
+	hero.erase("health")
+	assert_false(_one_character(hero).is_valid(), "Missing health should be rejected.")
+	assert_false(_one_character(_hero({"health": 0})).is_valid(), "Zero health should be rejected.")
+	for key: String in ["damage", "reach", "cooldown_turns"]:
+		var attack: Dictionary = {"name": "Strike", "damage": 5, "reach": 1.3, "cooldown_turns": 0.3}
+		attack.erase(key)
+		assert_false(_one_character(_hero({"attacks": [attack]})).is_valid(),
+			"Missing %s should be rejected." % key)
+		assert_false(_one_character(_with_attack({key: 0})).is_valid(),
+			"Zero %s should be rejected." % key)
 
 
 func test_health_and_damage_must_be_whole_numbers() -> void:
 	assert_false(_one_character(_hero({"health": 0.4})).is_valid())
-	assert_false(_one_character(_hero({"attack_damage": 2.5})).is_valid())
-	assert_true(_one_character(_hero({"health": 40, "attack_damage": 3})).is_valid())
+	assert_false(_one_character(_with_attack({"damage": 2.5})).is_valid())
+	assert_true(_one_character(_with_attack({"damage": 3})).is_valid())
 
 
 func test_two_characters_with_the_same_id_are_rejected() -> void:

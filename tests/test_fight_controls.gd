@@ -140,7 +140,7 @@ func test_a_character_is_drawn_lying_down_once_dead() -> void:
 	brute.health = 1
 	brute.position = Vector2(5.0, 5.0)
 	_battle(main).combatant("thrall").position = Vector2(4.0, 5.0)
-	_battle(main).combatant("thrall").attack_damage = 50
+	_battle(main).combatant("thrall").attacks[0].damage = 50
 	_battle(main).advance(1)
 	main.call("_process", 0.0)
 	var view: CharacterView = main.get_node("brute")
@@ -156,8 +156,44 @@ func test_when_the_selected_character_dies_a_living_party_member_is_selected_ins
 	apostate.health = 1
 	var brute: Combatant = _battle(main).combatant("brute")
 	brute.position = apostate.position + Vector2(1.0, 0.0)
-	brute.attack_damage = 50
+	brute.attacks[0].damage = 50
 	_battle(main).advance(1)
 	main.call("_process", 0.0)
 	assert_false(apostate.is_alive())
 	assert_eq(main.get("_selected_id"), "necromancer")
+
+
+func _press(main: Node3D, action: StringName) -> void:
+	var press := InputEventAction.new()
+	press.action = action
+	press.pressed = true
+	main.call("_unhandled_input", press)
+
+
+func test_pressing_2_picks_burn_soul_and_pressing_1_picks_the_staff() -> void:
+	var main: Node3D = _open_fight()
+	var lich: Combatant = _battle(main).combatant("necromancer")
+	_press(main, &"attack_2")
+	assert_eq(lich.current_attack().attack_name, "Burn Soul")
+	_press(main, &"attack_1")
+	assert_eq(lich.current_attack().attack_name, "Staff")
+
+
+func test_the_number_keys_1_and_2_choose_attacks() -> void:
+	for pair: Array in [[&"attack_1", KEY_1], [&"attack_2", KEY_2]]:
+		var keys: Array[Key] = []
+		for event: InputEvent in InputMap.action_get_events(pair[0]):
+			var key_event := event as InputEventKey
+			if key_event != null:
+				keys.append(key_event.physical_keycode)
+		assert_has(keys, pair[1])
+
+
+func test_the_screen_shows_the_selected_characters_attacks_with_the_chosen_one_marked() -> void:
+	var main: Node3D = _open_fight()
+	main.set_process(false)
+	_press(main, &"attack_2")
+	main.call("_process", 0.0)
+	var label: Label = main.get_node("Hud/AttackLabel")
+	assert_string_contains(label.text, "[ 2: Burn Soul ]")
+	assert_string_contains(label.text, "1: Staff")

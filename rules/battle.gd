@@ -41,11 +41,8 @@ static func start(setup: BattleSetup) -> Battle:
 		combatant.speed_per_turn = character.speed_per_turn
 		combatant.max_health = character.health
 		combatant.health = character.health
-		combatant.attack_name = character.attack_name
-		combatant.attack_damage = character.attack_damage
-		combatant.attack_range = character.attack_range
-		combatant.attack_cooldown_ticks = maxi(
-			roundi(character.attack_cooldown_turns * TurnClock.TICKS_PER_TURN), 1)
+		for attack: Attack in character.attacks:
+			combatant.attacks.append(Attack.from_dict(attack.to_dict()))
 		battle._combatants.append(combatant)
 	return battle
 
@@ -99,6 +96,7 @@ func order_move(id: String, target: Vector2) -> bool:
 		return false
 	mover.target_id = ""
 	mover.auto_target = false
+	mover.casting_left = 0
 	mover.path = _nav.find_path(mover.position, target)
 	return true
 
@@ -117,6 +115,22 @@ func order_attack(id: String, target_id: String) -> bool:
 		return false
 	_set_target(attacker, target_id, false)
 	attacker.path.clear()
+	return true
+
+
+## Picks which of a living party member's basic attacks they use: 0 for key 1,
+## 1 for key 2. They keep using it, on their current target too, until the
+## player picks another. A cast under way is dropped. Returns whether taken.
+func choose_attack(id: String, index: int) -> bool:
+	var chooser: Combatant = combatant(id)
+	if chooser == null or chooser.team != Combatant.Team.PARTY or not chooser.is_alive():
+		return false
+	if index < 0 or index >= chooser.attacks.size():
+		return false
+	if index != chooser.chosen_attack:
+		chooser.chosen_attack = index
+		chooser.casting_left = 0
+		chooser.has_chase_point = false
 	return true
 
 
@@ -172,15 +186,20 @@ func _choose_targets() -> void:
 			fighter.auto_target = false
 			if not fighter.is_moving():
 				var in_reach: Combatant = _nearest_living(fighter, Combatant.Team.ENEMY,
-					fighter.attack_range)
+					fighter.current_attack().reach)
 				if in_reach != null:
 					_set_target(fighter, in_reach.id, true)
 
 
+## Points a fighter at a target. Repeating an order on the target already being
+## attacked keeps any cast under way, because its cost has already been paid.
 func _set_target(fighter: Combatant, target_id: String, picked_themself: bool) -> void:
-	fighter.target_id = target_id
 	fighter.auto_target = picked_themself
+	if target_id == fighter.target_id:
+		return
+	fighter.target_id = target_id
 	fighter.has_chase_point = false
+	fighter.casting_left = 0
 
 
 func _living_target(fighter: Combatant) -> Combatant:
@@ -206,15 +225,27 @@ func _nearest_living(from: Combatant, team: Combatant.Team, within: float) -> Co
 	return best
 
 
-## Closes in on the target, or strikes if in reach and ready. Returns whether
-## a blow is struck this tick. A target the character picked themself is let
-## go once it is out of reach. A new route is planned only when the target has
+## Closes in on the target, or attacks if in reach and ready. An attack with a
+## cast time is begun first and lands when the cast finishes. Returns whether
+## a blow lands this tick. A target the character picked themself is let go
+## once it is out of reach. A new route is planned only when the target has
 ## moved, so a target that cannot be reached is not re-planned every tick.
 func _pursue(fighter: Combatant, target: Combatant) -> bool:
-	if fighter.position.distance_to(target.position) <= fighter.attack_range:
+	var attack: Attack = fighter.current_attack()
+	if fighter.position.distance_to(target.position) <= attack.reach:
 		fighter.path.clear()
 		fighter.has_chase_point = false
-		return fighter.cooldown_remaining == 0
+		if fighter.is_casting():
+			fighter.casting_left -= 1
+			return fighter.casting_left == 0
+		if fighter.cooldown_remaining > 0:
+			return false
+		if attack.cast_ticks > 0:
+			# Any cost will be paid here, at the start of the cast.
+			fighter.casting_left = attack.cast_ticks
+			return false
+		return true
+	fighter.casting_left = 0
 	if fighter.auto_target:
 		fighter.target_id = ""
 		fighter.auto_target = false
@@ -227,20 +258,25 @@ func _pursue(fighter: Combatant, target: Combatant) -> bool:
 	return false
 
 
-## Lands every blow of a tick together, then announces any deaths.
+## Lands every blow of a tick together, interrupts anyone struck mid-cast,
+## then announces any deaths.
 func _land(blows: Array[Array]) -> void:
 	var struck: Array[Combatant] = []
 	for blow: Array in blows:
 		var attacker: Combatant = blow[0]
 		var target: Combatant = blow[1]
-		attacker.cooldown_remaining = attacker.attack_cooldown_ticks
+		var attack: Attack = attacker.current_attack()
+		attacker.cooldown_remaining = attack.cooldown_ticks
 		attacker.last_attack_tick = clock.total_ticks()
 		attacker.last_attack_target_id = target.id
 		target.last_hit_tick = clock.total_ticks()
-		target.health = maxi(target.health - attacker.attack_damage, 0)
+		target.health = maxi(target.health - attack.damage, 0)
 		if not struck.has(target):
 			struck.append(target)
 	for target: Combatant in struck:
+		if target.is_casting():
+			target.casting_left = 0
+			target.last_interrupt_tick = clock.total_ticks()
 		if target.health == 0:
 			_die(target)
 
@@ -249,12 +285,14 @@ func _die(victim: Combatant) -> void:
 	victim.path.clear()
 	victim.target_id = ""
 	victim.auto_target = false
+	victim.casting_left = 0
 	# Anyone who was after the victim stops, instead of walking on to the body.
 	for chaser: Combatant in _combatants:
 		if chaser.target_id == victim.id:
 			chaser.target_id = ""
 			chaser.auto_target = false
 			chaser.has_chase_point = false
+			chaser.casting_left = 0
 			chaser.path.clear()
 	var event := DeathEvent.new()
 	event.who_id = victim.id

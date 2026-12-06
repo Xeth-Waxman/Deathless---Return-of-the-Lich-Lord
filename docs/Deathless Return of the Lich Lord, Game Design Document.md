@@ -97,6 +97,8 @@ Every spell is paid for in life, and every death nearby pays some back. A necrom
 
 A skill cannot be cast if the necromancer does not have enough life to pay for it.
 
+The cost is drawn from the Lich Pool when the cast starts, so a cast that is interrupted has still been paid for.
+
 The maximum size of the Lich Pool rises with level. Buffs and debuffs can raise or lower it temporarily.
 
 ### Levels
@@ -147,7 +149,7 @@ The danger sits inside the fight, because the necromancer must kill fast enough 
 - **Weapon swings are free.** A swing of the basic weapon costs no life. Abilities that add effects to the weapon come later, mainly for the Lich Knight.
 - **The player chooses.** The game never picks between Burn Soul and the weapon by distance; the player decides which to use.
 - **Strength by archetype.** Burn Soul is most powerful for the Lich Mage, less for the Lich Priest and least for the Lich Knight. The weapon is the reverse: most powerful for the Lich Knight and least for the Lich Mage, so the same staff hits harder in a Lich Priest's hands than in a Lich Mage's.
-- **Casting Burn Soul.** Burn Soul takes 0.5 seconds to cast, which gives the player a reason to weigh it against the weapon. Being hit during the cast interrupts it. The 0.5 seconds is a starting value, to be tuned for balance, and scrolls, artifacts and the like may change it later.
+- **Casting Burn Soul.** Burn Soul takes 0.5 seconds to cast, which gives the player a reason to weigh it against the weapon. Being hit during the cast interrupts it, and the character starts the cast again. Giving the same attack order again does not restart a cast that is already under way. The 0.5 seconds is a starting value, to be tuned for balance, and scrolls, artifacts and the like may change it later.
 
 ### Raised dead
 
@@ -191,7 +193,8 @@ Two companions are exceptions to the Raise Dead rule.
 - **Moving.** The player selects a character, then right-clicks a spot on the ground to send them there. Characters walk around walls and obstacles. A spot that cannot be stood on or reached sends them as close as they can get.
 - **Attacking.** Right-clicking an enemy sends the selected character to attack it. They walk into reach and keep attacking until it dies or they get a new order.
 - **Pausing.** The Space bar pauses and resumes the fight. While paused no time passes, but orders can still be given.
-- **Skills and items.** Keys 1, 2 and 3 cast the selected character's skills. F uses a Revival Flask on the selected companion.
+- **Choosing an attack.** Key 1 picks the selected character's weapon and key 2 picks Burn Soul. The character keeps using the chosen attack on their target until it dies or the player picks another.
+- **Skills and items.** The keys after these (3 onward) cast the selected character's skills. F uses a Revival Flask on the selected companion.
 - **Camera angle.** The camera is fixed. It looks in from one corner, down at about 25 degrees from the horizontal (a little flatter than a strict isometric view), and never rotates.
 - **Panning.** W, A, S and D pan the camera across the map, at the same speed on screen in every direction. Panning stops before the view drifts off the edge of the map.
 - **Zoom.** The mouse wheel, a two-finger trackpad scroll or a pinch zooms. The view the game opens with is the furthest out the camera goes. Zoomed fully in, everything looks twice as big.

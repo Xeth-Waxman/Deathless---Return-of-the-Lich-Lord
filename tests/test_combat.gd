@@ -5,9 +5,7 @@ const Movement = preload("res://tests/test_movement.gd")
 
 
 func _fighter(id: String, team: String, x: float, z: float, changes: Dictionary = {}) -> Dictionary:
-	var entry: Dictionary = Movement.fighter(id, team, x, z)
-	entry.merge(changes, true)
-	return entry
+	return Movement.fighter(id, team, x, z, changes)
 
 
 func _battle(characters: Array) -> Battle:
@@ -85,7 +83,7 @@ func test_a_character_keeps_chasing_a_target_that_moves_away() -> void:
 	_turns(battle, 3.0)
 	var hero: Combatant = battle.combatant("hero")
 	var foe: Combatant = battle.combatant("foe")
-	assert_lte(hero.position.distance_to(foe.position), hero.attack_range + 0.5)
+	assert_lte(hero.position.distance_to(foe.position), hero.current_attack().reach + 0.5)
 
 
 func test_a_character_whose_health_reaches_zero_dies() -> void:
@@ -349,3 +347,135 @@ func test_an_enemy_that_cannot_reach_its_target_comes_as_close_as_it_can_and_wai
 	assert_eq(foe.position, resting_place, "Stays put instead of wandering.")
 	assert_false(foe.is_moving(), "Is not walking a fresh route every tick.")
 	assert_eq(battle.combatant("walled_in").health, 1000)
+
+
+## A Lich Lord with a staff (key 1) and Burn Soul (key 2), facing one foe.
+func _lich_lord_battle(foe_changes: Dictionary = {}) -> Battle:
+	var staff: Dictionary = {"name": "Staff", "damage": 4, "reach": 1.3, "cooldown_turns": 0.3}
+	var burn_soul: Dictionary = {"name": "Burn Soul", "damage": 9, "reach": 6,
+		"cooldown_turns": 0.3, "cast_turns": 0.1}
+	var foe: Dictionary = _fighter("foe", "enemy", 4, 0,
+		{"health": 1000, "speed_per_turn": 0.001, "attack_range": 0.9})
+	foe.merge(foe_changes, true)
+	return _battle([
+		_fighter("lich", "party", 0, 0, {"health": 1000, "attacks": [staff, burn_soul]}),
+		foe,
+	])
+
+
+func test_burn_soul_lands_half_a_second_after_the_cast_begins() -> void:
+	var battle: Battle = _lich_lord_battle()
+	battle.choose_attack("lich", 1)
+	battle.order_attack("lich", "foe")
+	var cast_ticks: int = roundi(0.5 / TurnClock.SECONDS_PER_TICK)
+	battle.advance(cast_ticks)
+	assert_eq(battle.combatant("foe").health, 1000, "Still casting.")
+	assert_true(battle.combatant("lich").is_casting())
+	battle.advance(1)
+	assert_eq(battle.combatant("foe").health, 991)
+
+
+func test_the_character_keeps_using_the_chosen_attack_until_the_target_dies() -> void:
+	var battle: Battle = _lich_lord_battle({"health": 27})
+	battle.choose_attack("lich", 1)
+	battle.order_attack("lich", "foe")
+	_turns(battle, 2.0)
+	assert_false(battle.combatant("foe").is_alive(), "Three Burn Souls of 9 killed it.")
+	assert_eq(battle.combatant("lich").position, Vector2(0, 0), "Never walked up to use the staff.")
+
+
+func test_picking_another_attack_switches_to_it_on_the_same_target() -> void:
+	var battle: Battle = _lich_lord_battle()
+	battle.choose_attack("lich", 1)
+	battle.order_attack("lich", "foe")
+	_turns(battle, 0.5)
+	assert_true(battle.choose_attack("lich", 0))
+	_turns(battle, 1.0)
+	var lich: Combatant = battle.combatant("lich")
+	assert_eq(lich.target_id, "foe", "Still after the same foe.")
+	assert_lte(lich.position.distance_to(battle.combatant("foe").position), 1.3 + 0.01,
+		"Walked up to use the staff.")
+
+
+func test_being_hit_while_casting_interrupts_the_cast_and_it_begins_again() -> void:
+	var calm: Battle = _casting_battle(false)
+	var pestered: Battle = _casting_battle(true)
+	var calm_lands: int = _first_hit_tick(calm, "target")
+	var pestered_lands: int = _first_hit_tick(pestered, "target")
+	var lich: Combatant = pestered.combatant("lich")
+	var cast_ticks: int = lich.current_attack().cast_ticks
+	assert_gte(lich.last_interrupt_tick, 0, "The pest's blow broke the cast.")
+	assert_gt(pestered_lands, calm_lands, "The broken cast did not land on time.")
+	assert_gte(pestered_lands - lich.last_interrupt_tick, cast_ticks,
+		"The new cast took its full time after the interruption.")
+
+
+## A Lich Lord casting Burn Soul at a far target, with or without a pest beside
+## them that strikes every half turn (longer than a cast, so a cast gets through).
+func _casting_battle(with_pest: bool) -> Battle:
+	var characters: Array = [
+		_fighter("lich", "party", 0, 0, {"health": 1000, "attacks": [
+			{"name": "Staff", "damage": 4, "reach": 1.3, "cooldown_turns": 0.3},
+			{"name": "Burn Soul", "damage": 9, "reach": 6, "cooldown_turns": 0.3, "cast_turns": 0.1},
+		]}),
+		_fighter("target", "enemy", 4, 0, {"health": 1000, "speed_per_turn": 0.001,
+			"attack_range": 0.5}),
+	]
+	if with_pest:
+		characters.append(_fighter("pest", "enemy", 0.9, 0, {"health": 1000,
+			"speed_per_turn": 0.001, "attack_damage": 1, "attack_cooldown_turns": 0.5}))
+	var battle: Battle = _battle(characters)
+	battle.choose_attack("lich", 1)
+	battle.order_attack("lich", "target")
+	return battle
+
+
+## Advances tick by tick until the named character is first hurt, and returns
+## that tick, or -1 if it does not happen within a turn.
+func _first_hit_tick(battle: Battle, id: String) -> int:
+	for tick: int in range(TurnClock.TICKS_PER_TURN):
+		battle.advance(1)
+		if battle.combatant(id).health < 1000:
+			return battle.clock.total_ticks()
+	return -1
+
+
+func test_ordering_the_same_attack_again_keeps_the_cast_under_way() -> void:
+	var battle: Battle = _lich_lord_battle()
+	battle.choose_attack("lich", 1)
+	battle.order_attack("lich", "foe")
+	battle.advance(3)
+	var casting_left: int = battle.combatant("lich").casting_left
+	assert_gt(casting_left, 0, "The cast is under way.")
+	battle.order_attack("lich", "foe")
+	assert_eq(battle.combatant("lich").casting_left, casting_left)
+
+
+func test_a_fight_saved_in_the_middle_of_a_cast_carries_on_exactly_the_same() -> void:
+	var battle: Battle = _lich_lord_battle()
+	battle.choose_attack("lich", 1)
+	battle.order_attack("lich", "foe")
+	battle.advance(3)
+	assert_true(battle.combatant("lich").is_casting())
+	var restored: Battle = Battle.from_dict(battle.to_dict())
+	_turns(battle, 2.0)
+	_turns(restored, 2.0)
+	assert_eq(restored.to_dict(), battle.to_dict())
+	assert_lt(restored.combatant("foe").health, 1000)
+
+
+func test_moving_drops_a_cast() -> void:
+	var battle: Battle = _lich_lord_battle()
+	battle.choose_attack("lich", 1)
+	battle.order_attack("lich", "foe")
+	battle.advance(2)
+	assert_true(battle.combatant("lich").is_casting())
+	battle.order_move("lich", Vector2(-5, 0))
+	assert_false(battle.combatant("lich").is_casting())
+
+
+func test_an_attack_that_is_not_there_cannot_be_picked() -> void:
+	var battle: Battle = _lich_lord_battle()
+	assert_false(battle.choose_attack("lich", 2))
+	assert_false(battle.choose_attack("foe", 0), "Enemies take no orders.")
+	assert_eq(battle.combatant("lich").chosen_attack, 0)

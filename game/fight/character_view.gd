@@ -10,6 +10,8 @@ const BAR_WIDTH: float = 1.0
 const BAR_HEIGHT: float = 0.12
 ## How long a hit flash lasts, in seconds of real time.
 const FLASH_SECONDS: float = 0.15
+## How long "Interrupted!" stays up, in seconds of real time.
+const INTERRUPT_SECONDS: float = 0.8
 
 var combatant_id: String = ""
 var _colour: Color = Color.WHITE
@@ -20,6 +22,13 @@ var _ring: MeshInstance3D = MeshInstance3D.new()
 var _marker: MeshInstance3D = MeshInstance3D.new()
 var _bar: Node3D = Node3D.new()
 var _bar_fill: MeshInstance3D = MeshInstance3D.new()
+## A purple bar under the health bar that fills while a cast is under way.
+var _cast_bar: Node3D = Node3D.new()
+var _cast_fill: MeshInstance3D = MeshInstance3D.new()
+## "Interrupted!", shown briefly when a hit breaks a cast.
+var _interrupt_label: Label3D = Label3D.new()
+var _seen_interrupt_tick: int = -1
+var _interrupt_left: float = 0.0
 ## Where the character stood before the rules' latest step. The drawing glides
 ## from here to the rules' position, so movement looks smooth even though the
 ## rules move in small jumps.
@@ -36,6 +45,7 @@ func setup(combatant: Combatant, colour: Color) -> void:
 	_colour = colour
 	_step_start = combatant.position
 	_seen_hit_tick = combatant.last_hit_tick
+	_seen_interrupt_tick = combatant.last_interrupt_tick
 
 	var capsule := CapsuleMesh.new()
 	capsule.radius = BattleSetup.BODY_RADIUS
@@ -69,6 +79,27 @@ func setup(combatant: Combatant, colour: Color) -> void:
 	_bar_fill.mesh = _quad(Vector2(BAR_WIDTH, BAR_HEIGHT), fill_colour, 2)
 	_bar_fill.position.z = 0.01
 	_bar.add_child(_bar_fill)
+
+	_cast_bar.position.y = -0.18
+	_cast_bar.visible = false
+	_bar.add_child(_cast_bar)
+	var cast_back := MeshInstance3D.new()
+	cast_back.mesh = _quad(Vector2(BAR_WIDTH + 0.06, BAR_HEIGHT * 0.7 + 0.06), Color(0, 0, 0, 0.7))
+	_cast_bar.add_child(cast_back)
+	_cast_fill.mesh = _quad(Vector2(BAR_WIDTH, BAR_HEIGHT * 0.7), Color(0.7, 0.4, 1.0), 2)
+	_cast_fill.position.z = 0.01
+	_cast_bar.add_child(_cast_fill)
+
+	_interrupt_label.text = "Interrupted!"
+	_interrupt_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_interrupt_label.no_depth_test = true
+	_interrupt_label.font_size = 28
+	_interrupt_label.outline_size = 8
+	_interrupt_label.pixel_size = 0.01
+	_interrupt_label.modulate = Color(1.0, 0.85, 0.3)
+	_interrupt_label.position.y = HEIGHT + 1.45
+	_interrupt_label.visible = false
+	add_child(_interrupt_label)
 
 	_ring.mesh = _flat_ring(BattleSetup.BODY_RADIUS + 0.05, BattleSetup.BODY_RADIUS + 0.2,
 		Color(1.0, 0.85, 0.3))
@@ -105,6 +136,16 @@ func sync(combatant: Combatant, step_progress: float = 1.0) -> void:
 	if camera != null:
 		_bar.global_basis = camera.global_basis
 
+	var attack: Attack = combatant.current_attack()
+	_cast_bar.visible = combatant.is_casting() and attack.cast_ticks > 0
+	if _cast_bar.visible:
+		var done: float = 1.0 - float(combatant.casting_left) / attack.cast_ticks
+		_cast_fill.scale.x = maxf(done, 0.001)
+		_cast_fill.position.x = -BAR_WIDTH * (1.0 - done) / 2.0
+	if combatant.last_interrupt_tick != _seen_interrupt_tick:
+		_seen_interrupt_tick = combatant.last_interrupt_tick
+		_interrupt_left = INTERRUPT_SECONDS
+
 	if combatant.last_hit_tick != _seen_hit_tick:
 		_seen_hit_tick = combatant.last_hit_tick
 		_flash_left = FLASH_SECONDS
@@ -115,6 +156,8 @@ func sync(combatant: Combatant, step_progress: float = 1.0) -> void:
 ## Fades the hit flash as real time passes.
 func _process(delta: float) -> void:
 	_flash_left = maxf(_flash_left - delta, 0.0)
+	_interrupt_left = maxf(_interrupt_left - delta, 0.0)
+	_interrupt_label.visible = _interrupt_left > 0.0 and not _shown_dead
 	var flash: float = _flash_left / FLASH_SECONDS
 	_skin.albedo_color = _colour.lerp(Color.WHITE, flash * 0.8)
 

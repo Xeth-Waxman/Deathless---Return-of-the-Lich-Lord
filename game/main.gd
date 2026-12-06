@@ -13,10 +13,13 @@ const ENEMY_COLOUR: Color = Color(0.7, 0.2, 0.18)
 const CLICK_SLACK_PIXELS: float = 6.0
 ## How long an attack beam stays on screen, in seconds of real time.
 const BEAM_SECONDS: float = 0.12
+## The keys that pick the selected character's basic attack: 1 and 2.
+const ATTACK_ACTIONS: Array[StringName] = [&"attack_1", &"attack_2"]
 
 @onready var _camera: IsoCamera = $Camera
 @onready var _clock_label: Label = $Hud/ClockLabel
 @onready var _pause_label: Label = $Hud/PauseLabel
+@onready var _attack_label: Label = $Hud/AttackLabel
 
 var _battle: Battle
 var _views: Array[CharacterView] = []
@@ -76,6 +79,7 @@ func _process(delta: float) -> void:
 	if selected != null and not selected.is_alive():
 		_select(_first_party_member())
 	_show_selected_target()
+	_show_attack_choice()
 	var clock: TurnClock = _battle.clock
 	_clock_label.text = "Turn %d   (%.1f seconds)" % [clock.completed_turns() + 1, clock.elapsed_seconds()]
 	_pause_label.visible = _battle.is_paused()
@@ -89,6 +93,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_battle.set_paused(not _battle.is_paused())
 		get_viewport().set_input_as_handled()
 		return
+	for number: int in range(ATTACK_ACTIONS.size()):
+		if event.is_action_pressed(ATTACK_ACTIONS[number]):
+			if not _selected_id.is_empty():
+				_battle.choose_attack(_selected_id, number)
+			get_viewport().set_input_as_handled()
+			return
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed:
 		return
@@ -171,6 +181,23 @@ func _show_selected_target() -> void:
 	if _target_ring.visible:
 		var view: CharacterView = _view_of(target.id)
 		_target_ring.global_position = view.foot_point() + Vector3(0, 0.04, 0)
+
+
+## Shows the selected character's attacks along the bottom of the screen, with
+## the chosen one marked.
+func _show_attack_choice() -> void:
+	var selected: Combatant = _battle.combatant(_selected_id)
+	if selected == null:
+		_attack_label.text = ""
+		return
+	var parts: Array[String] = []
+	for number: int in range(selected.attacks.size()):
+		var attack_name: String = selected.attacks[number].attack_name
+		if number == selected.chosen_attack:
+			parts.append("[ %d: %s ]" % [number + 1, attack_name])
+		else:
+			parts.append("  %d: %s  " % [number + 1, attack_name])
+	_attack_label.text = "%s    %s" % [selected.display_name, "   ".join(parts)]
 
 
 func _view_of(id: String) -> CharacterView:

@@ -16,12 +16,8 @@ class CharacterSetup:
 	var position: Vector2 = Vector2.ZERO
 	var speed_per_turn: float = 0.0
 	var health: int = 0
-	var attack_damage: int = 0
-	var attack_range: float = 0.0
-	## Time between attacks, in turns.
-	var attack_cooldown_turns: float = 0.0
-	## The basic attack's name, such as "Burn Soul", or "" if it has none.
-	var attack_name: String = ""
+	## Basic attacks in number-key order: key 1 first, key 2 second.
+	var attacks: Array[Attack] = []
 
 var room_width: float = 0.0
 var room_depth: float = 0.0
@@ -42,7 +38,10 @@ const FIGHT_KEYS: Array[String] = ["name", "room", "characters"]
 const ROOM_KEYS: Array[String] = ["width", "depth", "obstacles"]
 const OBSTACLE_KEYS: Array[String] = ["x", "z", "width", "depth"]
 const CHARACTER_KEYS: Array[String] = ["id", "name", "race", "team", "x", "z", "speed_per_turn",
-	"health", "attack_damage", "attack_range", "attack_cooldown_turns", "attack_name"]
+	"health", "attacks"]
+## Each attack's values. Times are in turns: 0.1 turn is half a second.
+## cast_turns may be left out, meaning the attack lands at once.
+const ATTACK_KEYS: Array[String] = ["name", "damage", "reach", "cooldown_turns", "cast_turns"]
 
 
 static func parse(data: Dictionary) -> BattleSetup:
@@ -115,11 +114,16 @@ static func _read_character(entry: Dictionary, index: int, setup: BattleSetup,
 		_number(entry, "z", where, setup.errors))
 	character.speed_per_turn = _positive(entry, "speed_per_turn", where, setup.errors)
 	character.health = _whole(entry, "health", where, setup.errors)
-	character.attack_damage = _whole(entry, "attack_damage", where, setup.errors)
-	character.attack_range = _positive(entry, "attack_range", where, setup.errors)
-	character.attack_cooldown_turns = _positive(entry, "attack_cooldown_turns", where, setup.errors)
-	if entry.has("attack_name"):
-		character.attack_name = _text(entry, "attack_name", where, setup.errors)
+	var attack_list: Array = _array(entry, "attacks", where, setup.errors)
+	if entry.has("attacks") and attack_list.is_empty():
+		setup.errors.append("%s needs at least one attack." % where)
+	for number: int in range(attack_list.size()):
+		var attack_where: String = "%s, attack %d" % [where, number + 1]
+		var attack_entry: Variant = attack_list[number]
+		if not attack_entry is Dictionary:
+			setup.errors.append("%s is not a set of values." % attack_where)
+			continue
+		character.attacks.append(_read_attack(attack_entry, attack_where, setup.errors))
 	if nav != null and not nav.is_walkable(character.position):
 		setup.errors.append("%s starts inside a wall or obstacle." % where)
 	return character
@@ -130,6 +134,22 @@ static func _check_keys(data: Dictionary, allowed: Array[String], where: String,
 	for key: Variant in data.keys():
 		if not allowed.has(str(key)):
 			errors.append("%s has an unknown value \"%s\"." % [where, key])
+
+
+static func _read_attack(entry: Dictionary, where: String, errors: Array[String]) -> Attack:
+	_check_keys(entry, ATTACK_KEYS, where, errors)
+	var attack := Attack.new()
+	attack.attack_name = _text(entry, "name", where, errors)
+	attack.damage = _whole(entry, "damage", where, errors)
+	attack.reach = _positive(entry, "reach", where, errors)
+	attack.cooldown_ticks = maxi(
+		roundi(_positive(entry, "cooldown_turns", where, errors) * TurnClock.TICKS_PER_TURN), 1)
+	if entry.has("cast_turns"):
+		var cast_turns: float = _number(entry, "cast_turns", where, errors)
+		if cast_turns < 0.0:
+			errors.append("%s cannot have a negative \"cast_turns\"." % where)
+		attack.cast_ticks = maxi(roundi(cast_turns * TurnClock.TICKS_PER_TURN), 0)
+	return attack
 
 
 static func _number(data: Dictionary, key: String, where: String, errors: Array[String]) -> float:

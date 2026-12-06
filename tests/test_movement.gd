@@ -2,11 +2,24 @@ extends GutTest
 ## Moving characters around the fight, and pausing it.
 
 
-## A fighter's starting entry, with placeholder fighting numbers.
-static func fighter(id: String, team: String, x: float, z: float) -> Dictionary:
-	return {"id": id, "name": id.capitalize(), "race": "human", "team": team,
-		"x": x, "z": z, "speed_per_turn": 10, "health": 50, "attack_damage": 5,
-		"attack_range": 1.3, "attack_cooldown_turns": 0.3}
+## A fighter's starting entry, with placeholder numbers and one close-up
+## attack. changes may set any character value, and also "attack_damage",
+## "attack_range" and "attack_cooldown_turns" for that one attack.
+static func fighter(id: String, team: String, x: float, z: float,
+		changes: Dictionary = {}) -> Dictionary:
+	var attack: Dictionary = {"name": "Strike", "damage": 5, "reach": 1.3, "cooldown_turns": 0.3}
+	var attack_keys: Dictionary[String, String] = {"attack_damage": "damage",
+		"attack_range": "reach", "attack_cooldown_turns": "cooldown_turns"}
+	var entry: Dictionary = {"id": id, "name": id.capitalize(), "race": "human", "team": team,
+		"x": x, "z": z, "speed_per_turn": 10, "health": 50}
+	for key: Variant in changes:
+		if attack_keys.has(str(key)):
+			attack[attack_keys[str(key)]] = changes[key]
+		else:
+			entry[key] = changes[key]
+	if not entry.has("attacks"):
+		entry["attacks"] = [attack]
+	return entry
 
 
 ## A 20 by 20 room with one wall across the middle, from x = -6 to x = 6, and
