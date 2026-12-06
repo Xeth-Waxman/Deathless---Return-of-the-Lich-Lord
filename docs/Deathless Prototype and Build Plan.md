@@ -105,7 +105,7 @@ Milestones 0 to 5 can all be done with placeholder art. Art, sound and writing b
 Six architecture choices should be made before the first line of code, because each is expensive to retrofit.
 
 - **Rules separate from the engine.** All game rules live in plain GDScript classes that know nothing about scenes, graphics or input. The visible game only draws the result and passes on the player's orders. The rules can then be tested and simulated from the command line.
-- **A turn clock under real time.** The rules advance in 5-second turns, divided into smaller ticks for movement and animation. Durations, cooldowns and the knock-out window are all counted in turns.
+- **A turn clock under real time.** The rules advance in 5-second turns, divided into smaller ticks for movement and animation. Durations, cooldowns and the knock-out window are all counted in turns; timings shorter than a turn, such as a 0.5-second cast, are counted in ticks.
 - **Content as data.** Skills, enemies, items, belts and companions are data files checked against a schema, and never hard-coded. Adding a scroll should not require changing code.
 - **Seeded randomness, in separate streams.** One seed per playthrough, with an independent stream for each system. Adding a new item then does not reshuffle enemy groups in existing seeds.
 - **Deaths as events.** Every death publishes one event carrying who died, their race, whether it was willing and where. The Lich Pool, reputation, secrets and the ritual all listen for it.

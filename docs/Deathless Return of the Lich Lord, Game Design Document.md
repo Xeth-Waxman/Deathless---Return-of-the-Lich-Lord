@@ -144,6 +144,10 @@ The danger sits inside the fight, because the necromancer must kill fast enough 
 
 - **Burn Soul.** Whatever the archetype, the Lich Lord's basic attack is Burn Soul. It is free: it costs no life from the Lich Pool.
 - **A melee weapon.** Every archetype also carries a basic melee weapon, so the Lich Lord has some protection up close. The Lich Priest and the Lich Mage carry a staff; the Lich Knight carries a longsword, which is more powerful than the staff.
+- **Weapon swings are free.** A swing of the basic weapon costs no life. Abilities that add effects to the weapon come later, mainly for the Lich Knight.
+- **The player chooses.** The game never picks between Burn Soul and the weapon by distance; the player decides which to use.
+- **Strength by archetype.** Burn Soul is most powerful for the Lich Mage, less for the Lich Priest and least for the Lich Knight. The weapon is the reverse: most powerful for the Lich Knight and least for the Lich Mage, so the same staff hits harder in a Lich Priest's hands than in a Lich Mage's.
+- **Casting Burn Soul.** Burn Soul takes 0.5 seconds to cast, which gives the player a reason to weigh it against the weapon. Being hit during the cast interrupts it. The 0.5 seconds is a starting value, to be tuned for balance, and scrolls, artifacts and the like may change it later.
 
 ### Raised dead
 
