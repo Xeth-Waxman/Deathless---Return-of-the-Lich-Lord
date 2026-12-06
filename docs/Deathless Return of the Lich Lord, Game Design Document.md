@@ -176,6 +176,13 @@ Two companions are exceptions to the Raise Dead rule.
 - **Pause.** The player can pause at any moment to give orders to each character.
 - **Tactics.** Companions follow behavior settings the player chooses, so the player need not direct every action.
 
+### Controls and camera
+
+- **Moving.** The player selects a character, then right-clicks a spot on the ground to send them there.
+- **Camera angle.** The camera is fixed. It looks in from one corner, down at about 25 degrees from the horizontal (a little flatter than a strict isometric view), and never rotates.
+- **Panning.** W, A, S and D pan the camera across the map, at the same speed on screen in every direction. Panning stops before the view drifts off the edge of the map.
+- **Zoom.** The mouse wheel, a two-finger trackpad scroll or a pinch zooms. The view the game opens with is the furthest out the camera goes. Zoomed fully in, everything looks twice as big.
+
 ## The ascension ritual
 
 The ritual must be performed in a long-forgotten crypt buried beneath the capital's seat of power, and every sacrifice must be made as part of the ritual itself.

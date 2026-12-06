@@ -5,7 +5,7 @@ extends Camera3D
 ## trackpad scroll or pinch). This is presentation only, not a game rule.
 
 ## How far the camera looks down from the horizontal. Lower is flatter.
-@export var pitch_degrees: float = 30.0
+@export var pitch_degrees: float = 25.0
 ## The fixed compass angle the camera looks from (45 looks in from a corner).
 @export var yaw_degrees: float = 45.0
 ## How far the camera sits from the point it looks at. With an orthographic
@@ -32,7 +32,7 @@ extends Camera3D
 @export var zoom_smoothing: float = 12.0
 
 var _focus: Vector3 = Vector3.ZERO
-var _target_view: float = 18.0
+var _target_view: float = 0.0
 
 
 func _ready() -> void:

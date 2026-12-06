@@ -61,7 +61,7 @@ light_energy = 1.1
 shadow_enabled = true
 
 [node name="Camera" type="Camera3D" parent="."]
-transform = Transform3D(0.707107, -0.353553, 0.612372, 0.000000, 0.866025, 0.500000, -0.707107, -0.353553, 0.612372, 24.494897, 20.000000, 24.494897)
+transform = Transform3D(0.707107, -0.298836, 0.640856, 0.000000, 0.906308, 0.422618, -0.707107, -0.298836, 0.640856, 25.634255, 16.904730, 25.634255)
 projection = 1
 size = 18.0
 script = ExtResource("2_cam")

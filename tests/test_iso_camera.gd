@@ -28,11 +28,11 @@ func test_fully_zoomed_in_things_look_twice_as_big_as_fully_zoomed_out() -> void
 	assert_almost_eq(camera.target_view(), camera.widest_view / 2.0, 0.001)
 
 
-func test_the_camera_looks_down_at_thirty_degrees() -> void:
+func test_the_camera_looks_down_at_twenty_five_degrees() -> void:
 	var camera: IsoCamera = _new_camera()
 	var looking: Vector3 = -camera.transform.basis.z
 	var down_angle: float = rad_to_deg(asin(-looking.y))
-	assert_almost_eq(down_angle, 30.0, 0.01)
+	assert_almost_eq(down_angle, 25.0, 0.01)
 
 
 func test_the_camera_always_looks_at_its_focus_point() -> void:
