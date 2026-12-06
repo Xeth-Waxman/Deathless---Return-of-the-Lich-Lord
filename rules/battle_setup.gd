@@ -20,6 +20,8 @@ class CharacterSetup:
 	var attack_range: float = 0.0
 	## Time between attacks, in turns.
 	var attack_cooldown_turns: float = 0.0
+	## The basic attack's name, such as "Burn Soul", or "" if it has none.
+	var attack_name: String = ""
 
 var room_width: float = 0.0
 var room_depth: float = 0.0
@@ -40,7 +42,7 @@ const FIGHT_KEYS: Array[String] = ["name", "room", "characters"]
 const ROOM_KEYS: Array[String] = ["width", "depth", "obstacles"]
 const OBSTACLE_KEYS: Array[String] = ["x", "z", "width", "depth"]
 const CHARACTER_KEYS: Array[String] = ["id", "name", "race", "team", "x", "z", "speed_per_turn",
-	"health", "attack_damage", "attack_range", "attack_cooldown_turns"]
+	"health", "attack_damage", "attack_range", "attack_cooldown_turns", "attack_name"]
 
 
 static func parse(data: Dictionary) -> BattleSetup:
@@ -116,6 +118,8 @@ static func _read_character(entry: Dictionary, index: int, setup: BattleSetup,
 	character.attack_damage = _whole(entry, "attack_damage", where, setup.errors)
 	character.attack_range = _positive(entry, "attack_range", where, setup.errors)
 	character.attack_cooldown_turns = _positive(entry, "attack_cooldown_turns", where, setup.errors)
+	if entry.has("attack_name"):
+		character.attack_name = _text(entry, "attack_name", where, setup.errors)
 	if nav != null and not nav.is_walkable(character.position):
 		setup.errors.append("%s starts inside a wall or obstacle." % where)
 	return character

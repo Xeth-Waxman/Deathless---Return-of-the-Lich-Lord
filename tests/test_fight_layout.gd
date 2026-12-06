@@ -47,6 +47,21 @@ func test_in_the_first_fight_the_necromancer_and_the_thrall_are_human_and_the_ap
 	assert_eq(races.get("thrall"), "human")
 
 
+func test_the_lich_lords_basic_attack_is_called_burn_soul() -> void:
+	for character: BattleSetup.CharacterSetup in _first_fight().characters:
+		if character.id == "necromancer":
+			assert_eq(character.attack_name, "Burn Soul")
+			return
+	fail_test("The first fight has no necromancer.")
+
+
+func test_a_basic_attack_may_be_left_unnamed_but_not_given_an_empty_name() -> void:
+	var unnamed: BattleSetup = _one_character(_hero({}))
+	assert_true(unnamed.is_valid())
+	assert_eq(unnamed.characters[0].attack_name, "")
+	assert_false(_one_character(_hero({"attack_name": ""})).is_valid())
+
+
 func test_the_first_fight_has_human_half_human_and_other_race_enemies() -> void:
 	var enemy_races: Array[String] = []
 	for character: BattleSetup.CharacterSetup in _first_fight().characters:

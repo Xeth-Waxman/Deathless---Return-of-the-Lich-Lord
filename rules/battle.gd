@@ -41,6 +41,7 @@ static func start(setup: BattleSetup) -> Battle:
 		combatant.speed_per_turn = character.speed_per_turn
 		combatant.max_health = character.health
 		combatant.health = character.health
+		combatant.attack_name = character.attack_name
 		combatant.attack_damage = character.attack_damage
 		combatant.attack_range = character.attack_range
 		combatant.attack_cooldown_ticks = maxi(

@@ -17,6 +17,8 @@ var path: Array[Vector2] = []
 
 var max_health: int = 0
 var health: int = 0
+## The basic attack's name, or "" if it has none. Basic attacks cost no life.
+var attack_name: String = ""
 ## Health taken from the target by each attack.
 var attack_damage: int = 0
 ## How far away, centre to centre in metres, this character can hit from.
@@ -71,6 +73,7 @@ func to_dict() -> Dictionary:
 		"path": points,
 		"max_health": max_health,
 		"health": health,
+		"attack_name": attack_name,
 		"attack_damage": attack_damage,
 		"attack_range": attack_range,
 		"attack_cooldown_ticks": attack_cooldown_ticks,
@@ -99,6 +102,7 @@ static func from_dict(data: Dictionary) -> Combatant:
 			combatant.path.append(_point(point))
 	combatant.max_health = int(data.get("max_health", 0))
 	combatant.health = int(data.get("health", 0))
+	combatant.attack_name = str(data.get("attack_name", ""))
 	combatant.attack_damage = int(data.get("attack_damage", 0))
 	combatant.attack_range = float(data.get("attack_range", 0.0))
 	combatant.attack_cooldown_ticks = int(data.get("attack_cooldown_ticks", 0))

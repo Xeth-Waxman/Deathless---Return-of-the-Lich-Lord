@@ -140,6 +140,10 @@ The danger sits inside the fight, because the necromancer must kill fast enough 
 | Lich Mage | Heavy, constant spending on direct damage | Kills must come quickly; the highest risk and the highest output |
 | Lich Knight | Little on attacks, more on self-strengthening magic | Weapon blows are free, so the pool mostly serves as health |
 
+### Basic attacks
+
+- **Burn Soul.** The Lich Lord's basic attack is Burn Soul. It is free: it costs no life from the Lich Pool.
+
 ### Raised dead
 
 - **A permanent skill.** Raise Dead is always available and sits outside the randomized skills.
