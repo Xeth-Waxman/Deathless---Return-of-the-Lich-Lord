@@ -38,11 +38,13 @@ func _living(battle: Battle, team: Combatant.Team) -> int:
 	return count
 
 
-func test_a_party_led_simply_with_burn_soul_wins_the_first_fight_with_the_lich_lord_on_at_least_half_health() -> void:
+func test_a_party_led_simply_with_burn_soul_wins_the_first_fight_with_the_lich_lord_on_about_half_health() -> void:
 	var battle: Battle = _first_fight()
 	battle.choose_attack("necromancer", 1)
 	_play_simply(battle)
 	assert_eq(_living(battle, Combatant.Team.ENEMY), 0, "Every enemy is dead.")
 	var lich_lord: Combatant = battle.combatant("necromancer")
-	assert_gte(lich_lord.health, lich_lord.max_health / 2,
-		"The Lich Lord keeps at least half their health.")
+	# About half: between 40% and 60% (game design document, "Starting balance
+	# targets").
+	assert_between(lich_lord.health, lich_lord.max_health * 40 / 100,
+		lich_lord.max_health * 60 / 100, "The Lich Lord ends on about half their health.")

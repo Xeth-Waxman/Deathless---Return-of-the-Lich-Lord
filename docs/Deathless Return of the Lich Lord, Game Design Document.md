@@ -159,6 +159,7 @@ These are starting values, to be tuned once the balance simulation exists.
 - A level 1 human necromancer kills a level 1 human melee enemy with three hits of Burn Soul.
 - A level 1 human necromancer kills a level 1 human caster enemy with two hits of Burn Soul.
 - Until archetypes are in the game, these targets apply to the Lich Lord in the test fight.
+- The test fight, played simply (Burn Soul chosen, each party member sent at the nearest enemy, and hidden enemies walked straight to, which a real player could not do), is won with the Lich Lord ending on about half health: between 40% and 60%. In this fight the orc-blooded enemies were made tougher (more health) rather than harder-hitting to reach this. Once kills feed the Lich Pool, this target will need restating.
 
 ### Height
 

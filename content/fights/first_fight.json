@@ -26,10 +26,10 @@
 		{"id": "hexer", "name": "Bandit Hexer", "race": "human", "sex": "female", "team": "enemy", "x": -2, "z": -7, "speed_per_turn": 17.5, "health": 35, "attacks": [
 			{"name": "Hex Bolt", "damage": 3, "reach": 8, "cooldown_turns": 0.3}
 		]},
-		{"id": "raider", "name": "Raider", "race": "human-orc", "sex": "female", "team": "enemy", "x": 2, "z": -5.5, "speed_per_turn": 17.5, "health": 70, "attacks": [
+		{"id": "raider", "name": "Raider", "race": "human-orc", "sex": "female", "team": "enemy", "x": 2, "z": -5.5, "speed_per_turn": 17.5, "health": 110, "attacks": [
 			{"name": "Strike", "damage": 5, "reach": 1.3, "cooldown_turns": 0.3}
 		]},
-		{"id": "brute", "name": "Brute", "race": "orc", "sex": "male", "team": "enemy", "x": -4, "z": 0.5, "speed_per_turn": 17.5, "health": 90, "attacks": [
+		{"id": "brute", "name": "Brute", "race": "orc", "sex": "male", "team": "enemy", "x": -4, "z": 0.5, "speed_per_turn": 17.5, "health": 140, "attacks": [
 			{"name": "Strike", "damage": 7, "reach": 1.3, "cooldown_turns": 0.4}
 		]},
 		{"id": "cutpurse", "name": "Cutpurse", "race": "halfling", "sex": "male", "team": "enemy", "x": -1.5, "z": 0.5, "speed_per_turn": 17.5, "health": 40, "attacks": [
