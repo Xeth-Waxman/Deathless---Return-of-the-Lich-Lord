@@ -15,12 +15,9 @@ const HALF_BREEDS: Array[String] = [
 ## Other sentient races, who appear in the world but are not playable.
 const OTHER_SENTIENT: Array[String] = ["centaur", "merfolk", "giant"]
 
-## For characters with no living race, such as the Thrall, who is undead.
-const NONE: String = "none"
-
 
 static func is_valid(race: String) -> bool:
-	return race == NONE or PLAYABLE.has(race) or HALF_BREEDS.has(race) \
+	return PLAYABLE.has(race) or HALF_BREEDS.has(race) \
 		or OTHER_SENTIENT.has(race)
 
 
@@ -30,8 +27,6 @@ static func is_half_breed(race: String) -> bool:
 
 ## The race as a player reads it, such as "Human" or "Human-elf half-breed".
 static func display_name(race: String) -> String:
-	if race == NONE:
-		return "Undead"
 	if is_half_breed(race):
 		return race.left(1).to_upper() + race.substr(1) + " half-breed"
 	return race.capitalize()

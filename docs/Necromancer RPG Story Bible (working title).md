@@ -350,7 +350,7 @@ Seven core companions travel with the necromancer, each drawn from a part of the
 
 | Companion | Who they are | Joins | Archetype (proposed) | Combat role (proposed) |
 | --- | --- | --- | --- | --- |
-| The Thrall | An undead lieutenant from the original war, exiled alongside the necromancer and their only company through the withering | Prologue | Revenant Guardian | Front-line defender and the most powerful companion |
+| The Thrall | An undead lieutenant from the original war, human in life, exiled alongside the necromancer and their only company through the withering | Prologue | Revenant Guardian | Front-line defender and the most powerful companion |
 | The Blockade Officer | A human captain of the armada who spent a career guarding what they thought was a myth | Chapter one | Marine Tactician | Blade and crossbow, with commands that strengthen the party |
 | The Last Witness | A dying human-elf half-breed, about 200, who saw the war as a child | Chapter one or two | Lorekeeper | Support who weakens enemies and identifies scrolls, rituals and relics |
 | The High Devotee | A halfling leader of the peasant cult | Chapter two | Zealot Priest | Healer whose power grows with the cult's devotion |

@@ -7,7 +7,7 @@ enum Team { PARTY, ENEMY }
 
 var id: String = ""
 var display_name: String = ""
-var race: String = Races.NONE
+var race: String = ""
 var team: Team = Team.PARTY
 var position: Vector2 = Vector2.ZERO
 ## Walking speed, in metres per turn.
@@ -46,7 +46,7 @@ static func from_dict(data: Dictionary) -> Combatant:
 	var combatant := Combatant.new()
 	combatant.id = str(data.get("id", ""))
 	combatant.display_name = str(data.get("name", ""))
-	combatant.race = str(data.get("race", Races.NONE))
+	combatant.race = str(data.get("race", ""))
 	combatant.team = Team.PARTY if str(data.get("team", "party")) == "party" else Team.ENEMY
 	combatant.position = _point(data.get("position", [0.0, 0.0]))
 	combatant.speed_per_turn = float(data.get("speed_per_turn", 0.0))

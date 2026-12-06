@@ -37,13 +37,13 @@ func test_the_first_fight_file_passes_every_check() -> void:
 	assert_true(setup.is_valid(), "Problems: %s" % [setup.errors])
 
 
-func test_in_the_first_fight_the_necromancer_is_human_and_the_apostate_is_an_elf() -> void:
+func test_in_the_first_fight_the_necromancer_and_the_thrall_are_human_and_the_apostate_is_an_elf() -> void:
 	var races: Dictionary = {}
 	for character: BattleSetup.CharacterSetup in _first_fight().characters:
 		races[character.id] = character.race
 	assert_eq(races.get("necromancer"), "human")
 	assert_eq(races.get("apostate"), "elf")
-	assert_true(races.has("thrall"), "The Thrall fights in the first fight.")
+	assert_eq(races.get("thrall"), "human")
 
 
 func test_the_first_fight_has_human_half_human_and_other_race_enemies() -> void:
@@ -61,7 +61,6 @@ func test_the_first_fight_has_human_half_human_and_other_race_enemies() -> void:
 func test_races_are_shown_to_the_player_by_name() -> void:
 	assert_eq(Races.display_name("human"), "Human")
 	assert_eq(Races.display_name("human-orc"), "Human-orc half-breed")
-	assert_eq(Races.display_name("none"), "Undead")
 
 
 func test_a_misspelt_value_in_a_layout_file_is_rejected() -> void:

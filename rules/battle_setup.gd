@@ -11,7 +11,7 @@ const BODY_RADIUS: float = 0.4
 class CharacterSetup:
 	var id: String = ""
 	var display_name: String = ""
-	var race: String = Races.NONE
+	var race: String = ""
 	var team: Combatant.Team = Combatant.Team.PARTY
 	var position: Vector2 = Vector2.ZERO
 	var speed_per_turn: float = 0.0
