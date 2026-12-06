@@ -40,7 +40,6 @@ func _living(battle: Battle, team: Combatant.Team) -> int:
 
 func test_a_party_led_simply_with_burn_soul_wins_the_first_fight_with_the_lich_lord_on_about_half_health() -> void:
 	var battle: Battle = _first_fight()
-	battle.choose_attack("necromancer", 1)
 	_play_simply(battle)
 	assert_eq(_living(battle, Combatant.Team.ENEMY), 0, "Every enemy is dead.")
 	var lich_lord: Combatant = battle.combatant("necromancer")

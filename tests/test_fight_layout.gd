@@ -62,22 +62,28 @@ func _with_attack(changes: Dictionary) -> Dictionary:
 	return _hero({"attacks": [attack]})
 
 
-func test_the_lich_lord_has_a_staff_on_key_1_and_burn_soul_on_key_2() -> void:
+func test_the_lich_lord_has_burn_soul_on_key_1_and_a_staff_on_key_2() -> void:
 	var lich_lord: BattleSetup.CharacterSetup = _first_fight_character("necromancer")
 	assert_eq(lich_lord.attacks.size(), 2)
-	assert_eq(lich_lord.attacks[0].attack_name, "Staff")
-	assert_eq(lich_lord.attacks[1].attack_name, "Burn Soul")
+	assert_eq(lich_lord.attacks[0].attack_name, "Burn Soul")
+	assert_eq(lich_lord.attacks[1].attack_name, "Staff")
+
+
+func test_the_apostates_bolt_reaches_eighteen_metres() -> void:
+	var apostate: BattleSetup.CharacterSetup = _first_fight_character("apostate")
+	assert_eq(apostate.attacks[0].attack_name, "Bolt")
+	assert_almost_eq(apostate.attacks[0].reach, 18.0, 0.0001)
 
 
 func test_in_the_first_fight_the_lich_lords_burn_soul_hits_harder_than_their_staff() -> void:
 	var lich_lord: BattleSetup.CharacterSetup = _first_fight_character("necromancer")
-	assert_gt(lich_lord.attacks[1].damage, lich_lord.attacks[0].damage)
+	assert_gt(lich_lord.attacks[0].damage, lich_lord.attacks[1].damage)
 
 
 func test_burn_soul_takes_half_a_second_to_cast_and_the_staff_strikes_at_once() -> void:
 	var lich_lord: BattleSetup.CharacterSetup = _first_fight_character("necromancer")
-	assert_almost_eq(lich_lord.attacks[1].cast_ticks * TurnClock.SECONDS_PER_TICK, 0.5, 0.0001)
-	assert_eq(lich_lord.attacks[0].cast_ticks, 0)
+	assert_almost_eq(lich_lord.attacks[0].cast_ticks * TurnClock.SECONDS_PER_TICK, 0.5, 0.0001)
+	assert_eq(lich_lord.attacks[1].cast_ticks, 0)
 
 
 func test_every_attack_needs_a_name() -> void:

@@ -168,13 +168,15 @@ func test_two_fighters_who_strike_at_the_same_moment_can_kill_each_other() -> vo
 func test_a_chaser_stops_when_someone_else_kills_their_target() -> void:
 	var battle: Battle = _battle([
 		_fighter("hero", "party", -8, 0, {"speed_per_turn": 2}),
-		_fighter("killer", "party", 3, 0, {"attack_damage": 50}),
+		# The killer is the necromancer, who unlike a companion does not go after
+		# enemies by themself.
+		_fighter("necromancer", "party", 3, 0, {"attack_damage": 50}),
 		_fighter("foe", "enemy", 1, 0, {"health": 50, "speed_per_turn": 0.001}),
 	])
 	battle.order_attack("hero", "foe")
 	_turns(battle, 0.1)
 	assert_true(battle.combatant("hero").is_moving(), "On the way to the foe.")
-	battle.order_attack("killer", "foe")
+	battle.order_attack("necromancer", "foe")
 	_turns(battle, 0.2)
 	assert_false(battle.combatant("foe").is_alive())
 	assert_false(battle.combatant("hero").is_moving())
@@ -183,14 +185,16 @@ func test_a_chaser_stops_when_someone_else_kills_their_target() -> void:
 
 func test_an_enemy_walks_over_to_the_party_and_attacks() -> void:
 	var battle: Battle = _battle([
-		_fighter("hero", "party", 0, 0, {"health": 100, "attack_damage": 1, "attack_range": 0.9}),
+		# The necromancer, idle, stays put instead of going to meet the enemy.
+		_fighter("necromancer", "party", 0, 0, {"health": 100, "attack_damage": 1,
+			"attack_range": 0.9}),
 		_fighter("foe", "enemy", 10, 0, {"attack_damage": 5}),
 	])
 	_turns(battle, 0.5)
-	assert_eq(battle.combatant("hero").health, 100, "Still on the way.")
+	assert_eq(battle.combatant("necromancer").health, 100, "Still on the way.")
 	_turns(battle, 1.5)
 	assert_lte(battle.combatant("foe").position.distance_to(Vector2(0, 0)), 1.3 + 0.01)
-	assert_lt(battle.combatant("hero").health, 100)
+	assert_lt(battle.combatant("necromancer").health, 100)
 
 
 func test_enemies_switch_to_a_party_member_who_has_come_closer() -> void:
@@ -226,30 +230,65 @@ func test_an_idle_party_member_fights_back_against_an_enemy_in_reach() -> void:
 	assert_lt(battle.combatant("foe").health, 100)
 
 
-func test_a_party_member_fighting_back_does_not_chase_an_enemy_that_leaves_their_reach() -> void:
+func test_the_necromancer_fighting_back_does_not_chase_an_enemy_that_leaves_their_reach() -> void:
 	var battle: Battle = _battle([
-		_fighter("hero", "party", 0, 0, {"health": 1000, "attack_damage": 1}),
+		_fighter("necromancer", "party", 0, 0, {"health": 1000, "attack_damage": 1}),
 		_fighter("foe", "enemy", 1, 0, {"health": 1000}),
-		_fighter("bait", "party", -12, 0, {"health": 1000}),
+		_fighter("bait", "party", -12, 0, {"health": 1000, "speed_per_turn": 0.001}),
 	])
 	battle.advance(1)
-	assert_eq(battle.combatant("hero").target_id, "foe")
-	# The foe walks off after someone else; the hero holds their ground.
+	assert_eq(battle.combatant("necromancer").target_id, "foe")
+	# The foe walks off after someone else; the necromancer holds their ground.
 	battle.combatant("foe").target_id = "bait"
 	battle.combatant("foe").position = Vector2(5, 5)
 	battle.advance(1)
-	assert_eq(battle.combatant("hero").target_id, "")
-	assert_eq(battle.combatant("hero").position, Vector2(0, 0))
+	assert_eq(battle.combatant("necromancer").target_id, "")
+	assert_eq(battle.combatant("necromancer").position, Vector2(0, 0))
 
 
-func test_a_party_member_who_is_walking_somewhere_does_not_stop_to_fight() -> void:
+func test_an_idle_companion_goes_after_the_nearest_enemy_they_can_see() -> void:
 	var battle: Battle = _battle([
-		_fighter("hero", "party", 0, 0, {"health": 100}),
+		_fighter("thrall", "party", 0, 0, {"health": 1000}),
+		_fighter("near", "enemy", 8, 0, {"health": 1000, "speed_per_turn": 0.001}),
+		_fighter("far", "enemy", -12, 0, {"health": 1000, "speed_per_turn": 0.001}),
+	])
+	battle.advance(1)
+	assert_eq(battle.combatant("thrall").target_id, "near")
+	_turns(battle, 2.0)
+	assert_lt(battle.combatant("near").health, 1000, "They walked over and struck.")
+
+
+func test_an_idle_companion_moves_on_to_the_next_enemy_once_their_target_dies() -> void:
+	var battle: Battle = _battle([
+		_fighter("thrall", "party", 0, 0, {"health": 1000, "attack_damage": 50}),
+		_fighter("first", "enemy", 1, 0, {"health": 50, "speed_per_turn": 0.001}),
+		_fighter("second", "enemy", -8, 0, {"health": 1000, "speed_per_turn": 0.001}),
+	])
+	_turns(battle, 0.2)
+	assert_false(battle.combatant("first").is_alive())
+	battle.advance(1)
+	assert_eq(battle.combatant("thrall").target_id, "second")
+
+
+func test_a_companion_walking_somewhere_on_orders_does_not_break_off_to_fight() -> void:
+	var battle: Battle = _battle([
+		_fighter("thrall", "party", 0, 0, {"health": 1000}),
+		_fighter("foe", "enemy", 8, 0, {"health": 1000, "speed_per_turn": 0.001}),
+	])
+	battle.order_move("thrall", Vector2(-8, 0))
+	battle.advance(1)
+	assert_eq(battle.combatant("thrall").target_id, "")
+	assert_true(battle.combatant("thrall").is_moving())
+
+
+func test_the_necromancer_walking_somewhere_does_not_stop_to_fight() -> void:
+	var battle: Battle = _battle([
+		_fighter("necromancer", "party", 0, 0, {"health": 100}),
 		_fighter("foe", "enemy", 1, 0, {"health": 100}),
 	])
-	battle.order_move("hero", Vector2(-10, 0))
+	battle.order_move("necromancer", Vector2(-10, 0))
 	battle.advance(1)
-	assert_eq(battle.combatant("hero").target_id, "")
+	assert_eq(battle.combatant("necromancer").target_id, "")
 	assert_eq(battle.combatant("foe").health, 100)
 
 

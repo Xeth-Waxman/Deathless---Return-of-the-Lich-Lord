@@ -46,6 +46,8 @@ func _ready() -> void:
 	_battle = Battle.start(setup, sizes, playthrough_seed)
 	if _battle == null:
 		return
+	# The fight opens paused, so the player can look around and give orders first.
+	_battle.set_paused(true)
 	_camera.pan_limit = maxf(setup.room_width, setup.room_depth) / 2.0
 	var room := RoomView.new()
 	room.name = "Room"

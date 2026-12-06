@@ -15,6 +15,8 @@ const RETARGET_TICKS: int = TurnClock.TICKS_PER_TURN / 2
 ## How many times a tick living characters are pushed apart. Several passes
 ## settle a crowd around one target.
 const SEPARATION_PASSES: int = 4
+## The id of the necromancer, the one member of the party who is not a companion.
+const NECROMANCER_ID: String = "necromancer"
 
 var clock: TurnClock = TurnClock.new()
 var _setup: BattleSetup
@@ -219,8 +221,9 @@ func _step() -> void:
 ## Enemies go for the nearest living member of the party they can see, and
 ## look again every RETARGET_TICKS in case someone else has come closer. An
 ## enemy that sees nobody keeps following the target it had, or waits. An idle
-## party member, with no orders, fights back against an enemy they can see
-## within their reach.
+## companion, with no orders, goes after the nearest enemy they can see. The
+## necromancer, idle, only fights back against an enemy they can see within
+## their reach.
 func _choose_targets() -> void:
 	var look_again: bool = clock.total_ticks() % RETARGET_TICKS == 0
 	for fighter: Combatant in _combatants:
@@ -239,6 +242,11 @@ func _choose_targets() -> void:
 			fighter.target_id = ""
 			fighter.auto_target = false
 			if not fighter.is_moving():
+				if fighter.id != NECROMANCER_ID:
+					var nearest_foe: Combatant = _nearest_seen(fighter, Combatant.Team.ENEMY, INF)
+					if nearest_foe != null:
+						_set_target(fighter, nearest_foe.id, false)
+					continue
 				var in_reach: Combatant = _nearest_seen(fighter, Combatant.Team.ENEMY,
 					fighter.current_attack().reach)
 				if in_reach != null:

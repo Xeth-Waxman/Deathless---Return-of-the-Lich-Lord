@@ -191,13 +191,23 @@ func test_a_party_member_follows_an_enemy_that_slips_behind_a_wall_and_strikes_o
 	assert_lt(battle.combatant("foe").health, health, "Seen again, it is struck.")
 
 
-func test_an_idle_party_member_does_not_fight_back_against_an_enemy_they_cannot_see() -> void:
+func test_the_idle_necromancer_does_not_fight_back_against_an_enemy_they_cannot_see() -> void:
 	var battle: Battle = _fight(TALL, [
-		_person("hero", "party", 0, 3, HUMAN, {"attack_range": 15}),
+		_person("necromancer", "party", 0, 3, HUMAN, {"attack_range": 15}),
 		_person("foe", "enemy", 0, -3, HUMAN, {"speed_per_turn": 0.001}),
 	])
 	battle.advance(TurnClock.TICKS_PER_TURN)
-	assert_eq(battle.combatant("hero").target_id, "")
+	assert_eq(battle.combatant("necromancer").target_id, "")
+
+
+func test_an_idle_companion_does_not_go_after_an_enemy_they_cannot_see() -> void:
+	var battle: Battle = _fight(TALL, [
+		_person("thrall", "party", 0, 3, HUMAN),
+		_person("foe", "enemy", 0, -3, HUMAN, {"speed_per_turn": 0.001}),
+	])
+	battle.advance(TurnClock.TICKS_PER_TURN)
+	assert_eq(battle.combatant("thrall").target_id, "")
+	assert_eq(battle.combatant("thrall").position, Vector2(0, 3))
 
 
 func test_every_obstacle_needs_a_height() -> void:

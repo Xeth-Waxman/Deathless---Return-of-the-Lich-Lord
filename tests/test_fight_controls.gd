@@ -9,6 +9,8 @@ func _open_fight() -> Node3D:
 	var main: Node3D = MAIN_SCENE.instantiate()
 	main.set("playthrough_seed", 1)
 	add_child_autofree(main)
+	# Every fight opens paused; most checks here want time running.
+	_battle(main).set_paused(false)
 	return main
 
 
@@ -35,6 +37,16 @@ func _screen_point(main: Node3D, ground: Vector2) -> Vector2:
 func _body_point(main: Node3D, id: String) -> Vector2:
 	var member: Combatant = _battle(main).combatant(id)
 	return _camera(main).unproject_position(Vector3(member.position.x, 0.9, member.position.y))
+
+
+func test_the_fight_opens_paused() -> void:
+	var main: Node3D = MAIN_SCENE.instantiate()
+	main.set("playthrough_seed", 1)
+	add_child_autofree(main)
+	assert_true(_battle(main).is_paused())
+	main.call("_process", 0.5)
+	assert_eq(_battle(main).clock.total_ticks(), 0, "No time passes until the player unpauses.")
+	assert_true((main.get_node("Hud/PauseLabel") as Label).visible, "The screen says it is paused.")
 
 
 func test_the_fight_opens_with_the_necromancer_selected() -> void:
@@ -264,21 +276,21 @@ func _press(main: Node3D, action: StringName) -> void:
 	main.call("_unhandled_input", press)
 
 
-func test_every_party_member_starts_the_fight_with_their_weapon_chosen() -> void:
+func test_every_party_member_starts_the_fight_on_key_1_which_for_the_lich_lord_is_burn_soul() -> void:
 	var main: Node3D = _open_fight()
 	var battle: Battle = _battle(main)
 	for id: String in ["necromancer", "thrall", "apostate"]:
 		assert_eq(battle.combatant(id).chosen_attack, 0, id + " starts on key 1.")
-	assert_eq(battle.combatant("necromancer").current_attack().attack_name, "Staff")
+	assert_eq(battle.combatant("necromancer").current_attack().attack_name, "Burn Soul")
 
 
-func test_pressing_2_picks_burn_soul_and_pressing_1_picks_the_staff() -> void:
+func test_pressing_2_picks_the_staff_and_pressing_1_picks_burn_soul() -> void:
 	var main: Node3D = _open_fight()
 	var lich: Combatant = _battle(main).combatant("necromancer")
 	_press(main, &"attack_2")
-	assert_eq(lich.current_attack().attack_name, "Burn Soul")
-	_press(main, &"attack_1")
 	assert_eq(lich.current_attack().attack_name, "Staff")
+	_press(main, &"attack_1")
+	assert_eq(lich.current_attack().attack_name, "Burn Soul")
 
 
 func test_the_number_keys_1_and_2_choose_attacks() -> void:
@@ -297,5 +309,5 @@ func test_the_screen_shows_the_selected_characters_attacks_with_the_chosen_one_m
 	_press(main, &"attack_2")
 	main.call("_process", 0.0)
 	var label: Label = main.get_node("Hud/AttackLabel")
-	assert_string_contains(label.text, "[ 2: Burn Soul ]")
-	assert_string_contains(label.text, "1: Staff")
+	assert_string_contains(label.text, "[ 2: Staff ]")
+	assert_string_contains(label.text, "1: Burn Soul")
