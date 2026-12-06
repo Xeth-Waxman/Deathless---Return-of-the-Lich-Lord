@@ -1,0 +1,97 @@
+extends GutTest
+## The player's controls in the fight scene: select, right-click to move, pause.
+## These drive the real game scene with simulated clicks and key presses.
+
+const MAIN_SCENE: PackedScene = preload("res://game/main.tscn")
+
+
+func _open_fight() -> Node3D:
+	var main: Node3D = MAIN_SCENE.instantiate()
+	add_child_autofree(main)
+	return main
+
+
+func _camera(main: Node3D) -> IsoCamera:
+	return main.get_node("Camera")
+
+
+func _battle(main: Node3D) -> Battle:
+	return main.get("_battle")
+
+
+func _click(main: Node3D, button: MouseButton, at: Vector2) -> void:
+	var click := InputEventMouseButton.new()
+	click.button_index = button
+	click.pressed = true
+	click.position = at
+	main.call("_unhandled_input", click)
+
+
+func _screen_point(main: Node3D, ground: Vector2) -> Vector2:
+	return _camera(main).unproject_position(Vector3(ground.x, 0.0, ground.y))
+
+
+func _body_point(main: Node3D, id: String) -> Vector2:
+	var member: Combatant = _battle(main).combatant(id)
+	return _camera(main).unproject_position(Vector3(member.position.x, 0.9, member.position.y))
+
+
+func test_the_fight_opens_with_the_necromancer_selected() -> void:
+	var main: Node3D = _open_fight()
+	assert_eq(main.get("_selected_id"), "necromancer")
+
+
+func test_left_clicking_a_companion_selects_them() -> void:
+	var main: Node3D = _open_fight()
+	_click(main, MOUSE_BUTTON_LEFT, _body_point(main, "apostate"))
+	assert_eq(main.get("_selected_id"), "apostate")
+
+
+func test_left_clicking_an_enemy_does_not_select_it() -> void:
+	var main: Node3D = _open_fight()
+	_click(main, MOUSE_BUTTON_LEFT, _body_point(main, "brute"))
+	assert_ne(main.get("_selected_id"), "brute")
+
+
+func test_left_clicking_empty_floor_keeps_the_current_selection() -> void:
+	var main: Node3D = _open_fight()
+	_click(main, MOUSE_BUTTON_LEFT, _body_point(main, "thrall"))
+	_click(main, MOUSE_BUTTON_LEFT, _screen_point(main, Vector2(0.0, 6.0)))
+	assert_eq(main.get("_selected_id"), "thrall")
+
+
+func test_right_clicking_the_floor_sends_the_selected_character_there() -> void:
+	var main: Node3D = _open_fight()
+	var spot := Vector2(6.0, 2.0)
+	_click(main, MOUSE_BUTTON_RIGHT, _screen_point(main, spot))
+	var necromancer: Combatant = _battle(main).combatant("necromancer")
+	assert_true(necromancer.is_moving())
+	assert_almost_eq(necromancer.destination().distance_to(spot), 0.0, 0.05)
+
+
+func test_right_clicking_moves_only_the_selected_character() -> void:
+	var main: Node3D = _open_fight()
+	_click(main, MOUSE_BUTTON_LEFT, _body_point(main, "thrall"))
+	_click(main, MOUSE_BUTTON_RIGHT, _screen_point(main, Vector2(6.0, 2.0)))
+	assert_true(_battle(main).combatant("thrall").is_moving())
+	assert_false(_battle(main).combatant("necromancer").is_moving())
+
+
+func test_pressing_space_pauses_the_fight_and_pressing_it_again_resumes() -> void:
+	var main: Node3D = _open_fight()
+	var space := InputEventAction.new()
+	space.action = "pause_toggle"
+	space.pressed = true
+	main.call("_unhandled_input", space)
+	assert_true(_battle(main).is_paused())
+	main.call("_unhandled_input", space)
+	assert_false(_battle(main).is_paused())
+
+
+func test_space_is_the_pause_key() -> void:
+	var keys: Array[Key] = []
+	for event: InputEvent in InputMap.action_get_events("pause_toggle"):
+		var key_event := event as InputEventKey
+		if key_event != null:
+			keys.append(key_event.physical_keycode)
+	assert_has(keys, KEY_SPACE)

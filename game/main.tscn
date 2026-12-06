@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://game/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://game/camera/iso_camera.gd" id="2_cam"]
@@ -20,35 +20,6 @@ ambient_light_color = Color(0.6, 0.6, 0.7, 1)
 ambient_light_energy = 0.5
 tonemap_mode = 2
 
-[sub_resource type="StandardMaterial3D" id="Floor_mat"]
-albedo_color = Color(0.42, 0.42, 0.44, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="Floor_mesh"]
-material = SubResource("Floor_mat")
-size = Vector3(20.0, 0.2, 20.0)
-
-[sub_resource type="StandardMaterial3D" id="Wall_mat"]
-albedo_color = Color(0.3, 0.29, 0.32, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="Wall_x_mesh"]
-material = SubResource("Wall_mat")
-size = Vector3(20.8, 1.0, 0.4)
-
-[sub_resource type="BoxMesh" id="Wall_z_mesh"]
-material = SubResource("Wall_mat")
-size = Vector3(0.4, 1.0, 20.0)
-
-[sub_resource type="StandardMaterial3D" id="Hero_mat"]
-albedo_color = Color(0.55, 0.25, 0.75, 1)
-roughness = 0.6
-
-[sub_resource type="CapsuleMesh" id="Hero_mesh"]
-material = SubResource("Hero_mat")
-radius = 0.4
-height = 1.8
-
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
 
@@ -69,32 +40,6 @@ near = 0.1
 far = 100.0
 current = true
 
-[node name="Room" type="Node3D" parent="."]
-
-[node name="Floor" type="MeshInstance3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
-mesh = SubResource("Floor_mesh")
-
-[node name="WallNorth" type="MeshInstance3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -10.2)
-mesh = SubResource("Wall_x_mesh")
-
-[node name="WallSouth" type="MeshInstance3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 10.2)
-mesh = SubResource("Wall_x_mesh")
-
-[node name="WallWest" type="MeshInstance3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 0.5, 0)
-mesh = SubResource("Wall_z_mesh")
-
-[node name="WallEast" type="MeshInstance3D" parent="Room"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0.5, 0)
-mesh = SubResource("Wall_z_mesh")
-
-[node name="TestCharacter" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-mesh = SubResource("Hero_mesh")
-
 [node name="Hud" type="CanvasLayer" parent="."]
 
 [node name="ClockLabel" type="Label" parent="Hud"]
@@ -103,4 +48,33 @@ offset_top = 12.0
 offset_right = 600.0
 offset_bottom = 80.0
 theme_override_font_sizes/font_size = 20
-text = "Turn 0"
+text = "Turn 1"
+
+[node name="PauseLabel" type="Label" parent="Hud"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 16.0
+offset_right = 300.0
+offset_bottom = 60.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+text = "PAUSED (press Space to resume)"
+horizontal_alignment = 1
+visible = false
+
+[node name="HelpLabel" type="Label" parent="Hud"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -40.0
+offset_right = 1200.0
+offset_bottom = -12.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.85, 0.85, 0.9, 1)
+text = "Left-click: select    Right-click: move    Space: pause    W A S D: pan    Scroll or pinch: zoom"
