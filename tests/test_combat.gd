@@ -479,3 +479,10 @@ func test_an_attack_that_is_not_there_cannot_be_picked() -> void:
 	assert_false(battle.choose_attack("lich", 2))
 	assert_false(battle.choose_attack("foe", 0), "Enemies take no orders.")
 	assert_eq(battle.combatant("lich").chosen_attack, 0)
+
+
+func test_a_fight_starts_with_every_character_on_their_first_attack() -> void:
+	var battle: Battle = _lich_lord_battle()
+	assert_eq(battle.combatant("lich").chosen_attack, 0)
+	assert_eq(battle.combatant("lich").current_attack().attack_name, "Staff")
+	assert_eq(battle.combatant("foe").chosen_attack, 0)

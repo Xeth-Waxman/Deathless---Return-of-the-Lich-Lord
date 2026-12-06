@@ -193,7 +193,7 @@ Two companions are exceptions to the Raise Dead rule.
 - **Moving.** The player selects a character, then right-clicks a spot on the ground to send them there. Characters walk around walls and obstacles. A spot that cannot be stood on or reached sends them as close as they can get.
 - **Attacking.** Right-clicking an enemy sends the selected character to attack it. They walk into reach and keep attacking until it dies or they get a new order.
 - **Pausing.** The Space bar pauses and resumes the fight. While paused no time passes, but orders can still be given.
-- **Choosing an attack.** Key 1 picks the selected character's weapon and key 2 picks Burn Soul. The character keeps using the chosen attack on their target until it dies or the player picks another.
+- **Choosing an attack.** Key 1 picks the selected character's weapon and key 2 picks Burn Soul. The character keeps using the chosen attack on their target until it dies or the player picks another. Every fight starts with the weapon chosen. Letting the player arrange these keys is planned for later.
 - **Skills and items.** The keys after these (3 onward) cast the selected character's skills. F uses a Revival Flask on the selected companion.
 - **Camera angle.** The camera is fixed. It looks in from one corner, down at about 25 degrees from the horizontal (a little flatter than a strict isometric view), and never rotates.
 - **Panning.** W, A, S and D pan the camera across the map, at the same speed on screen in every direction. Panning stops before the view drifts off the edge of the map.

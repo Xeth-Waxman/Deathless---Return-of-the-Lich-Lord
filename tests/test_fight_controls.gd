@@ -170,6 +170,14 @@ func _press(main: Node3D, action: StringName) -> void:
 	main.call("_unhandled_input", press)
 
 
+func test_every_party_member_starts_the_fight_with_their_weapon_chosen() -> void:
+	var main: Node3D = _open_fight()
+	var battle: Battle = _battle(main)
+	for id: String in ["necromancer", "thrall", "apostate"]:
+		assert_eq(battle.combatant(id).chosen_attack, 0, id + " starts on key 1.")
+	assert_eq(battle.combatant("necromancer").current_attack().attack_name, "Staff")
+
+
 func test_pressing_2_picks_burn_soul_and_pressing_1_picks_the_staff() -> void:
 	var main: Node3D = _open_fight()
 	var lich: Combatant = _battle(main).combatant("necromancer")
