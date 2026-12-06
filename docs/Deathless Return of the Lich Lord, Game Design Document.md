@@ -150,6 +150,15 @@ The danger sits inside the fight, because the necromancer must kill fast enough 
 - **The player chooses.** The game never picks between Burn Soul and the weapon by distance; the player decides which to use.
 - **Strength by archetype.** Burn Soul is most powerful for the Lich Mage, less for the Lich Priest and least for the Lich Knight. The weapon is the reverse: most powerful for the Lich Knight and least for the Lich Mage, so the same staff hits harder in a Lich Priest's hands than in a Lich Mage's.
 - **Casting Burn Soul.** Burn Soul takes 0.5 seconds to cast, which gives the player a reason to weigh it against the weapon. Being hit during the cast interrupts it, and the character starts the cast again. Giving the same attack order again does not restart a cast that is already under way. The 0.5 seconds is a starting value, to be tuned for balance, and scrolls, artifacts and the like may change it later.
+- **Burn Soul's range.** Burn Soul reaches far, 15 metres to start with, so the Lich Lord can usually cast it without walking closer first.
+
+### Starting balance targets
+
+These are starting values, to be tuned once the balance simulation exists.
+
+- A level 1 human necromancer kills a level 1 human melee enemy with three hits of Burn Soul.
+- A level 1 human necromancer kills a level 1 human caster enemy with two hits of Burn Soul.
+- Until archetypes are in the game, these targets apply to the Lich Lord in the test fight.
 
 ### Raised dead
 
@@ -192,6 +201,7 @@ Two companions are exceptions to the Raise Dead rule.
 - **Selecting.** Left-clicking a member of the party selects them.
 - **Moving.** The player selects a character, then right-clicks a spot on the ground to send them there. Characters walk around walls and obstacles. A spot that cannot be stood on or reached sends them as close as they can get.
 - **Attacking.** Right-clicking an enemy sends the selected character to attack it. They walk into reach and keep attacking until it dies or they get a new order.
+- **Seeing behind walls.** A living character hidden behind a wall or block shows through it as a see-through outline, red for enemies and their own colour for the party, and can still be clicked there. The bodies of the dead show no outline.
 - **Pausing.** The Space bar pauses and resumes the fight. While paused no time passes, but orders can still be given.
 - **Choosing an attack.** Key 1 picks the selected character's weapon and key 2 picks Burn Soul. The character keeps using the chosen attack on their target until it dies or the player picks another. Every fight starts with the weapon chosen. Letting the player arrange these keys is planned for later.
 - **Skills and items.** The keys after these (3 onward) cast the selected character's skills. F uses a Revival Flask on the selected companion.

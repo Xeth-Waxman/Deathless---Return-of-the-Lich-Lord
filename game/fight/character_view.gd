@@ -2,8 +2,9 @@ class_name CharacterView
 extends Node3D
 ## Draws one combatant as a coloured capsule with its name, race and a health
 ## bar above it, a ring under it when selected, and a marker where it is
-## walking to. It flashes when hit and lies down when dead. It only shows the
-## rules' state; it never changes it.
+## walking to. It flashes when hit and lies down when dead. Where a wall or
+## block hides a living character, their outline shows through it. It only
+## shows the rules' state; it never changes it.
 
 const HEIGHT: float = 1.8
 const BAR_WIDTH: float = 1.0
@@ -16,6 +17,9 @@ const INTERRUPT_SECONDS: float = 0.8
 var combatant_id: String = ""
 var _colour: Color = Color.WHITE
 var _skin: StandardMaterial3D = StandardMaterial3D.new()
+## Drawn only where something stands in front of the body, so a character
+## behind a wall still shows (and can be clicked) as a see-through outline.
+var _hidden_outline: StandardMaterial3D = StandardMaterial3D.new()
 var _body: MeshInstance3D = MeshInstance3D.new()
 var _label: Label3D = Label3D.new()
 var _ring: MeshInstance3D = MeshInstance3D.new()
@@ -52,6 +56,13 @@ func setup(combatant: Combatant, colour: Color) -> void:
 	capsule.height = HEIGHT
 	_skin.albedo_color = colour
 	_skin.roughness = 0.6
+	_hidden_outline.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_hidden_outline.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_hidden_outline.depth_test = BaseMaterial3D.DEPTH_TEST_INVERTED
+	_hidden_outline.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	_hidden_outline.albedo_color = Color(colour.lightened(0.3), 0.55) \
+		if combatant.team == Combatant.Team.PARTY else Color(1.0, 0.3, 0.25, 0.6)
+	_skin.next_pass = _hidden_outline
 	capsule.material = _skin
 	_body.mesh = capsule
 	_body.position.y = HEIGHT / 2.0
@@ -164,6 +175,7 @@ func _process(delta: float) -> void:
 
 func _show_dead() -> void:
 	_shown_dead = true
+	_skin.next_pass = null
 	_colour = _colour.darkened(0.55)
 	_body.rotation.z = PI / 2.0
 	_body.position.y = BattleSetup.BODY_RADIUS
@@ -177,6 +189,13 @@ func _show_dead() -> void:
 
 func is_shown_dead() -> bool:
 	return _shown_dead
+
+
+## Whether the character's outline would show through a wall or block in front
+## of them. Only the living show one, since only they can be clicked.
+func shows_outline_through_walls() -> bool:
+	return _skin.next_pass == _hidden_outline \
+		and _hidden_outline.depth_test == BaseMaterial3D.DEPTH_TEST_INVERTED
 
 
 func set_selected(selected: bool) -> void:

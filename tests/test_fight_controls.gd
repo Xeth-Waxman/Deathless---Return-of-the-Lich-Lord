@@ -133,6 +133,39 @@ func test_right_clicking_an_enemy_sends_the_selected_character_to_attack_it() ->
 	assert_eq(_battle(main).combatant("necromancer").target_id, "brute")
 
 
+func test_right_clicking_an_enemy_hidden_behind_a_block_attacks_it() -> void:
+	var main: Node3D = _open_fight()
+	main.set_process(false)
+	var brute: Combatant = _battle(main).combatant("brute")
+	# Just behind the first block in the room, as the camera sees it.
+	var footprint: Rect2 = BattleSetup.parse(
+		ContentFiles.load_json(ContentFiles.FIRST_FIGHT)).obstacles[0]
+	brute.position = Vector2(footprint.get_center().x, footprint.position.y - 0.5)
+	var view: CharacterView = main.get_node("brute")
+	view.begin_step(brute)
+	main.call("_process", 0.0)
+	var block := AABB(Vector3(footprint.position.x, 0.0, footprint.position.y),
+		Vector3(footprint.size.x, RoomView.OBSTACLE_HEIGHT, footprint.size.y))
+	var at: Vector2 = _body_point(main, "brute")
+	var from: Vector3 = _camera(main).project_ray_origin(at)
+	var to: Vector3 = Vector3(brute.position.x, 0.9, brute.position.y)
+	assert_true(block.intersects_segment(from, to) != null, "The block stands between camera and brute.")
+	_click(main, MOUSE_BUTTON_RIGHT, at)
+	assert_eq(_battle(main).combatant("necromancer").target_id, "brute")
+
+
+func test_a_living_character_hidden_behind_a_wall_shows_as_an_outline_and_a_body_does_not() -> void:
+	var main: Node3D = _open_fight()
+	main.set_process(false)
+	var brute: Combatant = _battle(main).combatant("brute")
+	var view: CharacterView = main.get_node("brute")
+	assert_true(view.shows_outline_through_walls())
+	brute.health = 0
+	main.call("_process", 0.0)
+	assert_true(view.is_shown_dead())
+	assert_false(view.shows_outline_through_walls())
+
+
 func test_a_character_is_drawn_lying_down_once_dead() -> void:
 	var main: Node3D = _open_fight()
 	main.set_process(false)

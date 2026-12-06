@@ -107,6 +107,58 @@ func test_the_first_fight_has_human_half_human_and_other_race_enemies() -> void:
 	assert_has(enemy_races, "orc", "An orc, who shares no race with a human, to show the lowest rate.")
 
 
+## Starting balance targets (game design document, "Starting balance
+## targets"): in the first fight the Lich Lord counts as a level 1 human
+## necromancer and every enemy as level 1. A melee enemy is one whose attacks
+## all reach no further than arm's length; a caster has one that reaches further.
+const ARMS_LENGTH: float = 1.5
+
+
+func test_three_burn_souls_kill_a_level_1_human_melee_enemy_and_two_do_not() -> void:
+	var burn_soul: int = int(_burn_soul_damage_and_reach().x)
+	var checked: int = 0
+	for enemy: BattleSetup.CharacterSetup in _human_enemies(true):
+		assert_true(enemy.health <= 3 * burn_soul, enemy.id + " dies to the third.")
+		assert_true(enemy.health > 2 * burn_soul, enemy.id + " survives the second.")
+		checked += 1
+	assert_gt(checked, 0, "The first fight has a human melee enemy.")
+
+
+func test_two_burn_souls_kill_a_level_1_human_caster_enemy_and_one_does_not() -> void:
+	var burn_soul: int = int(_burn_soul_damage_and_reach().x)
+	var checked: int = 0
+	for enemy: BattleSetup.CharacterSetup in _human_enemies(false):
+		assert_true(enemy.health <= 2 * burn_soul, enemy.id + " dies to the second.")
+		assert_true(enemy.health > burn_soul, enemy.id + " survives the first.")
+		checked += 1
+	assert_gt(checked, 0, "The first fight has a human caster enemy.")
+
+
+func test_burn_soul_reaches_fifteen_metres_to_start_with() -> void:
+	assert_almost_eq(_burn_soul_damage_and_reach().y, 15.0, 0.0001)
+
+
+## The first fight's Burn Soul, found by name: x is its damage, y its reach.
+func _burn_soul_damage_and_reach() -> Vector2:
+	for attack: Attack in _first_fight_character("necromancer").attacks:
+		if attack.attack_name == "Burn Soul":
+			return Vector2(attack.damage, attack.reach)
+	fail_test("The Lich Lord has no Burn Soul.")
+	return Vector2.ZERO
+
+
+func _human_enemies(melee: bool) -> Array[BattleSetup.CharacterSetup]:
+	var found: Array[BattleSetup.CharacterSetup] = []
+	for character: BattleSetup.CharacterSetup in _first_fight().characters:
+		if character.team != Combatant.Team.ENEMY or character.race != "human":
+			continue
+		var reaches_far: bool = character.attacks.any(func(attack: Attack) -> bool:
+			return attack.reach > ARMS_LENGTH)
+		if reaches_far != melee:
+			found.append(character)
+	return found
+
+
 func test_races_are_shown_to_the_player_by_name() -> void:
 	assert_eq(Races.display_name("human"), "Human")
 	assert_eq(Races.display_name("human-orc"), "Human-orc half-breed")
