@@ -11,6 +11,8 @@ const PARTY_COLOURS: Dictionary[String, Color] = {
 const ENEMY_COLOUR: Color = Color(0.7, 0.2, 0.18)
 ## How close, in screen pixels beyond a character's outline, a click still picks them.
 const CLICK_SLACK_PIXELS: float = 6.0
+## How long an attack beam stays on screen, in seconds of real time.
+const BEAM_SECONDS: float = 0.12
 
 @onready var _camera: IsoCamera = $Camera
 @onready var _clock_label: Label = $Hud/ClockLabel
@@ -20,6 +22,10 @@ var _battle: Battle
 var _views: Array[CharacterView] = []
 var _selected_id: String = ""
 var _unspent_seconds: float = 0.0
+## The latest attack tick already drawn for each combatant, by id.
+var _seen_attack_ticks: Dictionary[String, int] = {}
+## A red ring under whoever the selected character is attacking.
+var _target_ring: MeshInstance3D = MeshInstance3D.new()
 
 
 func _ready() -> void:
@@ -41,6 +47,11 @@ func _ready() -> void:
 		view.setup(member, colour)
 		view.sync(member)
 		_views.append(view)
+		_seen_attack_ticks[member.id] = member.last_attack_tick
+	_target_ring.mesh = CharacterView._flat_ring(BattleSetup.BODY_RADIUS + 0.1,
+		BattleSetup.BODY_RADIUS + 0.25, Color(0.95, 0.2, 0.15))
+	_target_ring.visible = false
+	add_child(_target_ring)
 	_select(_first_party_member())
 
 
@@ -60,6 +71,11 @@ func _process(delta: float) -> void:
 	var step_progress: float = _unspent_seconds / TurnClock.SECONDS_PER_TICK
 	for view: CharacterView in _views:
 		view.sync(_battle.combatant(view.combatant_id), step_progress)
+	_draw_new_attacks()
+	var selected: Combatant = _battle.combatant(_selected_id)
+	if selected != null and not selected.is_alive():
+		_select(_first_party_member())
+	_show_selected_target()
 	var clock: TurnClock = _battle.clock
 	_clock_label.text = "Turn %d   (%.1f seconds)" % [clock.completed_turns() + 1, clock.elapsed_seconds()]
 	_pause_label.visible = _battle.is_paused()
@@ -78,24 +94,31 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if click.button_index == MOUSE_BUTTON_LEFT:
 		# A click that hits no party member keeps the current selection.
-		var clicked: String = _party_member_under(click.position)
+		var clicked: String = _character_under(click.position, Combatant.Team.PARTY)
 		if not clicked.is_empty():
 			_select(clicked)
 		get_viewport().set_input_as_handled()
 	elif click.button_index == MOUSE_BUTTON_RIGHT and not _selected_id.is_empty():
-		var ground: Variant = _ground_point_under(click.position)
-		if ground is Vector3:
-			var spot: Vector3 = ground
-			_battle.order_move(_selected_id, Vector2(spot.x, spot.z))
+		# Right-clicking an enemy attacks it; right-clicking the floor moves there.
+		var enemy: String = _character_under(click.position, Combatant.Team.ENEMY)
+		if not enemy.is_empty():
+			_battle.order_attack(_selected_id, enemy)
+		else:
+			var ground: Variant = _ground_point_under(click.position)
+			if ground is Vector3:
+				var spot: Vector3 = ground
+				_battle.order_move(_selected_id, Vector2(spot.x, spot.z))
 		get_viewport().set_input_as_handled()
 
 
-## The necromancer if present, otherwise whoever comes first in the party.
+## The necromancer if alive, otherwise whoever living comes first in the
+## party, or "" if the whole party is dead.
 func _first_party_member() -> String:
-	if _battle.combatant("necromancer") != null:
+	var necromancer: Combatant = _battle.combatant("necromancer")
+	if necromancer != null and necromancer.is_alive():
 		return "necromancer"
 	for member: Combatant in _battle.combatants():
-		if member.team == Combatant.Team.PARTY:
+		if member.team == Combatant.Team.PARTY and member.is_alive():
 			return member.id
 	return ""
 
@@ -106,13 +129,65 @@ func _select(id: String) -> void:
 		view.set_selected(view.combatant_id == id)
 
 
-## The id of the party member drawn under this screen point, or "" if none.
-func _party_member_under(screen_point: Vector2) -> String:
+## Draws a short beam for every attack made since the last frame. Close-up
+## blows get a beam too, so every attack can be seen.
+func _draw_new_attacks() -> void:
+	for attacker: Combatant in _battle.combatants():
+		if attacker.last_attack_tick == _seen_attack_ticks.get(attacker.id, -1):
+			continue
+		_seen_attack_ticks[attacker.id] = attacker.last_attack_tick
+		var target_view: CharacterView = _view_of(attacker.last_attack_target_id)
+		var attacker_view: CharacterView = _view_of(attacker.id)
+		if target_view == null or attacker_view == null:
+			continue
+		var colour: Color = Color(0.75, 0.45, 1.0) if attacker.team == Combatant.Team.PARTY \
+			else Color(1.0, 0.55, 0.3)
+		_add_beam(attacker_view.chest_point(), target_view.chest_point(), colour)
+
+
+func _add_beam(from: Vector3, to: Vector3, colour: Color) -> void:
+	var length: float = from.distance_to(to)
+	if length < 0.01:
+		return
+	var rod := BoxMesh.new()
+	rod.size = Vector3(0.06, 0.06, length)
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.albedo_color = colour
+	rod.material = paint
+	var beam := MeshInstance3D.new()
+	beam.mesh = rod
+	add_child(beam)
+	beam.look_at_from_position((from + to) / 2.0, to, Vector3.UP)
+	get_tree().create_timer(BEAM_SECONDS).timeout.connect(beam.queue_free)
+
+
+func _show_selected_target() -> void:
+	var selected: Combatant = _battle.combatant(_selected_id)
+	var target: Combatant = null
+	if selected != null and selected.is_alive() and not selected.target_id.is_empty():
+		target = _battle.combatant(selected.target_id)
+	_target_ring.visible = target != null and target.is_alive()
+	if _target_ring.visible:
+		var view: CharacterView = _view_of(target.id)
+		_target_ring.global_position = view.foot_point() + Vector3(0, 0.04, 0)
+
+
+func _view_of(id: String) -> CharacterView:
+	for view: CharacterView in _views:
+		if view.combatant_id == id:
+			return view
+	return null
+
+
+## The id of the living character of a team drawn under this screen point, or
+## "" if none.
+func _character_under(screen_point: Vector2, team: Combatant.Team) -> String:
 	var best_id: String = ""
 	var best_distance: float = INF
 	for view: CharacterView in _views:
 		var member: Combatant = _battle.combatant(view.combatant_id)
-		if member.team != Combatant.Team.PARTY:
+		if member.team != team or not member.is_alive():
 			continue
 		var foot: Vector2 = _camera.unproject_position(view.foot_point())
 		var head: Vector2 = _camera.unproject_position(view.head_point())

@@ -125,3 +125,39 @@ func test_pausing_does_not_make_walking_characters_twitch() -> void:
 	main.call("_unhandled_input", space)
 	main.call("_process", 0.5)
 	assert_eq(view.position, drawn_before)
+
+
+func test_right_clicking_an_enemy_sends_the_selected_character_to_attack_it() -> void:
+	var main: Node3D = _open_fight()
+	_click(main, MOUSE_BUTTON_RIGHT, _body_point(main, "brute"))
+	assert_eq(_battle(main).combatant("necromancer").target_id, "brute")
+
+
+func test_a_character_is_drawn_lying_down_once_dead() -> void:
+	var main: Node3D = _open_fight()
+	main.set_process(false)
+	var brute: Combatant = _battle(main).combatant("brute")
+	brute.health = 1
+	brute.position = Vector2(5.0, 5.0)
+	_battle(main).combatant("thrall").position = Vector2(4.0, 5.0)
+	_battle(main).combatant("thrall").attack_damage = 50
+	_battle(main).advance(1)
+	main.call("_process", 0.0)
+	var view: CharacterView = main.get_node("brute")
+	assert_false(brute.is_alive())
+	assert_true(view.is_shown_dead())
+
+
+func test_when_the_selected_character_dies_a_living_party_member_is_selected_instead() -> void:
+	var main: Node3D = _open_fight()
+	main.set_process(false)
+	_click(main, MOUSE_BUTTON_LEFT, _body_point(main, "apostate"))
+	var apostate: Combatant = _battle(main).combatant("apostate")
+	apostate.health = 1
+	var brute: Combatant = _battle(main).combatant("brute")
+	brute.position = apostate.position + Vector2(1.0, 0.0)
+	brute.attack_damage = 50
+	_battle(main).advance(1)
+	main.call("_process", 0.0)
+	assert_false(apostate.is_alive())
+	assert_eq(main.get("_selected_id"), "necromancer")

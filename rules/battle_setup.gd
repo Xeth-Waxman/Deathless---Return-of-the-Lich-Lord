@@ -15,6 +15,11 @@ class CharacterSetup:
 	var team: Combatant.Team = Combatant.Team.PARTY
 	var position: Vector2 = Vector2.ZERO
 	var speed_per_turn: float = 0.0
+	var health: int = 0
+	var attack_damage: int = 0
+	var attack_range: float = 0.0
+	## Time between attacks, in turns.
+	var attack_cooldown_turns: float = 0.0
 
 var room_width: float = 0.0
 var room_depth: float = 0.0
@@ -34,7 +39,8 @@ func is_valid() -> bool:
 const FIGHT_KEYS: Array[String] = ["name", "room", "characters"]
 const ROOM_KEYS: Array[String] = ["width", "depth", "obstacles"]
 const OBSTACLE_KEYS: Array[String] = ["x", "z", "width", "depth"]
-const CHARACTER_KEYS: Array[String] = ["id", "name", "race", "team", "x", "z", "speed_per_turn"]
+const CHARACTER_KEYS: Array[String] = ["id", "name", "race", "team", "x", "z", "speed_per_turn",
+	"health", "attack_damage", "attack_range", "attack_cooldown_turns"]
 
 
 static func parse(data: Dictionary) -> BattleSetup:
@@ -106,6 +112,10 @@ static func _read_character(entry: Dictionary, index: int, setup: BattleSetup,
 	character.position = Vector2(_number(entry, "x", where, setup.errors),
 		_number(entry, "z", where, setup.errors))
 	character.speed_per_turn = _positive(entry, "speed_per_turn", where, setup.errors)
+	character.health = _whole(entry, "health", where, setup.errors)
+	character.attack_damage = _whole(entry, "attack_damage", where, setup.errors)
+	character.attack_range = _positive(entry, "attack_range", where, setup.errors)
+	character.attack_cooldown_turns = _positive(entry, "attack_cooldown_turns", where, setup.errors)
 	if nav != null and not nav.is_walkable(character.position):
 		setup.errors.append("%s starts inside a wall or obstacle." % where)
 	return character
@@ -131,6 +141,14 @@ static func _positive(data: Dictionary, key: String, where: String, errors: Arra
 	if data.has(key) and value <= 0.0:
 		errors.append("%s needs \"%s\" above zero." % [where, key])
 	return value
+
+
+## A whole number of at least 1, such as health or damage.
+static func _whole(data: Dictionary, key: String, where: String, errors: Array[String]) -> int:
+	var value: float = _number(data, key, where, errors)
+	if data.has(key) and (value < 1.0 or value != floorf(value)):
+		errors.append("%s needs a whole number of at least 1 for \"%s\"." % [where, key])
+	return int(value)
 
 
 static func _text(data: Dictionary, key: String, where: String, errors: Array[String]) -> String:

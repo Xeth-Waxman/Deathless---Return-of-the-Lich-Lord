@@ -2,18 +2,24 @@ extends GutTest
 ## Moving characters around the fight, and pausing it.
 
 
-## A 20 by 20 room with one wall across the middle, from x = -6 to x = 6.
-func _battle_with_wall() -> Battle:
+## A fighter's starting entry, with placeholder fighting numbers.
+static func fighter(id: String, team: String, x: float, z: float) -> Dictionary:
+	return {"id": id, "name": id.capitalize(), "race": "human", "team": team,
+		"x": x, "z": z, "speed_per_turn": 10, "health": 50, "attack_damage": 5,
+		"attack_range": 1.3, "attack_cooldown_turns": 0.3}
+
+
+## A 20 by 20 room with one wall across the middle, from x = -6 to x = 6, and
+## one party member on the near side. An enemy on the far side if asked for.
+func _battle_with_wall(with_enemy: bool = false) -> Battle:
+	var characters: Array = [fighter("hero", "party", 0, 5)]
+	if with_enemy:
+		characters.append(fighter("foe", "enemy", 0, -5))
 	var setup: BattleSetup = BattleSetup.parse({
 		"room": {"width": 20, "depth": 20, "obstacles": [
 			{"x": 0, "z": 0, "width": 12, "depth": 1},
 		]},
-		"characters": [
-			{"id": "hero", "name": "Hero", "race": "human", "team": "party",
-				"x": 0, "z": 5, "speed_per_turn": 10},
-			{"id": "foe", "name": "Foe", "race": "orc", "team": "enemy",
-				"x": 0, "z": -5, "speed_per_turn": 10},
-		],
+		"characters": characters,
 	})
 	assert_true(setup.is_valid(), "Test setup should be valid: %s" % [setup.errors])
 	return Battle.start(setup)
@@ -67,8 +73,7 @@ func test_ordering_a_spot_walled_off_on_all_sides_brings_the_character_as_close_
 			{"x": -3.5, "z": 0, "width": 1, "depth": 5},
 			{"x": 3.5, "z": 0, "width": 1, "depth": 5},
 		]},
-		"characters": [{"id": "hero", "name": "Hero", "race": "human", "team": "party",
-			"x": 0, "z": 7, "speed_per_turn": 10}],
+		"characters": [fighter("hero", "party", 0, 7)],
 	})
 	var battle: Battle = Battle.start(setup)
 	battle.order_move("hero", Vector2(0, 0))
@@ -88,10 +93,9 @@ func test_a_character_cannot_walk_out_of_the_room() -> void:
 
 
 func test_only_the_players_party_takes_orders() -> void:
-	var battle: Battle = _battle_with_wall()
+	var battle: Battle = _battle_with_wall(true)
 	assert_false(battle.order_move("foe", Vector2(5, -5)))
-	battle.advance(TurnClock.ticks_in_turns(1))
-	assert_eq(battle.combatant("foe").position, Vector2(0, -5))
+	assert_false(battle.combatant("foe").is_moving())
 
 
 func test_while_the_fight_is_paused_no_time_passes_and_nobody_moves() -> void:

@@ -180,6 +180,7 @@ Two companions are exceptions to the Raise Dead rule.
 
 - **Selecting.** Left-clicking a member of the party selects them.
 - **Moving.** The player selects a character, then right-clicks a spot on the ground to send them there. Characters walk around walls and obstacles. A spot that cannot be stood on or reached sends them as close as they can get.
+- **Attacking.** Right-clicking an enemy sends the selected character to attack it. They walk into reach and keep attacking until it dies or they get a new order.
 - **Pausing.** The Space bar pauses and resumes the fight. While paused no time passes, but orders can still be given.
 - **Skills and items.** Keys 1, 2 and 3 cast the selected character's skills. F uses a Revival Flask on the selected companion.
 - **Camera angle.** The camera is fixed. It looks in from one corner, down at about 25 degrees from the horizontal (a little flatter than a strict isometric view), and never rotates.

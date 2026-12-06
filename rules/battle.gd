@@ -1,13 +1,26 @@
 class_name Battle
 extends RefCounted
-## One fight: who is in it, where they are, and the clock it runs on.
-## The visible game calls advance() as real time passes and passes on the
-## player's orders; nothing here reads real time or input.
+## One fight: who is in it, where they are, who is attacking whom, and the
+## clock it runs on. The visible game calls advance() as real time passes and
+## passes on the player's orders; nothing here reads real time or input.
+
+## Published once for every death, as it happens.
+signal died(event: DeathEvent)
+
+## A chaser looks for a fresh route once its target has moved this far (metres)
+## from where the chaser's current route ends.
+const RECHASE_DISTANCE: float = 0.75
+## How often enemies look again for the nearest party member: every half turn.
+const RETARGET_TICKS: int = TurnClock.TICKS_PER_TURN / 2
+## How many times a tick living characters are pushed apart. Several passes
+## settle a crowd around one target.
+const SEPARATION_PASSES: int = 4
 
 var clock: TurnClock = TurnClock.new()
 var _setup: BattleSetup
 var _nav: NavGrid
 var _combatants: Array[Combatant] = []
+var _deaths: Array[DeathEvent] = []
 var _paused: bool = false
 
 
@@ -26,6 +39,12 @@ static func start(setup: BattleSetup) -> Battle:
 		combatant.team = character.team
 		combatant.position = character.position
 		combatant.speed_per_turn = character.speed_per_turn
+		combatant.max_health = character.health
+		combatant.health = character.health
+		combatant.attack_damage = character.attack_damage
+		combatant.attack_range = character.attack_range
+		combatant.attack_cooldown_ticks = maxi(
+			roundi(character.attack_cooldown_turns * TurnClock.TICKS_PER_TURN), 1)
 		battle._combatants.append(combatant)
 	return battle
 
@@ -52,6 +71,11 @@ func combatant(id: String) -> Combatant:
 	return null
 
 
+## Every death so far, oldest first.
+func deaths() -> Array[DeathEvent]:
+	return _deaths
+
+
 func is_walkable(point: Vector2) -> bool:
 	return _nav.is_walkable(point)
 
@@ -65,14 +89,33 @@ func set_paused(paused: bool) -> void:
 	_paused = paused
 
 
-## Sends a party member towards a spot on the ground, walking around obstacles.
-## A spot that cannot be stood on sends them as close as they can get.
-## Only the player's party takes orders. Returns whether the order was taken.
+## Sends a living party member towards a spot on the ground, walking around
+## obstacles. A spot that cannot be stood on or reached sends them as close as
+## they can get. Moving cancels any attack. Returns whether the order was taken.
 func order_move(id: String, target: Vector2) -> bool:
 	var mover: Combatant = combatant(id)
-	if mover == null or mover.team != Combatant.Team.PARTY:
+	if mover == null or mover.team != Combatant.Team.PARTY or not mover.is_alive():
 		return false
+	mover.target_id = ""
+	mover.auto_target = false
 	mover.path = _nav.find_path(mover.position, target)
+	return true
+
+
+## Sends a living party member to attack a living enemy. They walk into reach
+## and keep attacking until the enemy dies or they get a new order.
+## Returns whether the order was taken.
+func order_attack(id: String, target_id: String) -> bool:
+	var attacker: Combatant = combatant(id)
+	var target: Combatant = combatant(target_id)
+	if attacker == null or target == null:
+		return false
+	if attacker.team != Combatant.Team.PARTY or not attacker.is_alive():
+		return false
+	if target.team == attacker.team or not target.is_alive():
+		return false
+	_set_target(attacker, target_id, false)
+	attacker.path.clear()
 	return true
 
 
@@ -82,8 +125,144 @@ func advance(ticks: int) -> void:
 		return
 	for tick: int in range(ticks):
 		clock.advance(1)
-		for mover: Combatant in _combatants:
-			_walk(mover)
+		_step()
+
+
+## One tick of the fight. Everyone acts at the same moment: all the blows of a
+## tick land together, so two fighters can kill each other, and nobody strikes
+## first just for being earlier in the list.
+func _step() -> void:
+	_choose_targets()
+	# Everyone decides from where everyone stands at the start of the tick;
+	# only then does anyone walk, and all blows land together.
+	var blows: Array[Array] = []
+	for fighter: Combatant in _combatants:
+		if not fighter.is_alive():
+			continue
+		fighter.cooldown_remaining = maxi(fighter.cooldown_remaining - 1, 0)
+		var target: Combatant = _living_target(fighter)
+		if target != null and _pursue(fighter, target):
+			blows.append([fighter, target])
+	for fighter: Combatant in _combatants:
+		if fighter.is_alive():
+			_walk(fighter)
+	_land(blows)
+	_keep_apart()
+
+
+## Enemies go for the nearest living member of the party, and look again every
+## RETARGET_TICKS in case someone else has come closer. An idle party member,
+## with no orders, fights back against an enemy within their reach.
+func _choose_targets() -> void:
+	var look_again: bool = clock.total_ticks() % RETARGET_TICKS == 0
+	for fighter: Combatant in _combatants:
+		if not fighter.is_alive():
+			continue
+		if fighter.team == Combatant.Team.ENEMY:
+			if _living_target(fighter) != null and not look_again:
+				continue
+			var nearest: Combatant = _nearest_living(fighter, Combatant.Team.PARTY, INF)
+			if nearest == null:
+				fighter.target_id = ""
+			elif nearest.id != fighter.target_id:
+				_set_target(fighter, nearest.id, false)
+		elif _living_target(fighter) == null:
+			fighter.target_id = ""
+			fighter.auto_target = false
+			if not fighter.is_moving():
+				var in_reach: Combatant = _nearest_living(fighter, Combatant.Team.ENEMY,
+					fighter.attack_range)
+				if in_reach != null:
+					_set_target(fighter, in_reach.id, true)
+
+
+func _set_target(fighter: Combatant, target_id: String, picked_themself: bool) -> void:
+	fighter.target_id = target_id
+	fighter.auto_target = picked_themself
+	fighter.has_chase_point = false
+
+
+func _living_target(fighter: Combatant) -> Combatant:
+	if fighter.target_id.is_empty():
+		return null
+	var target: Combatant = combatant(fighter.target_id)
+	if target == null or not target.is_alive():
+		return null
+	return target
+
+
+## The nearest living member of a team within a distance, or null.
+func _nearest_living(from: Combatant, team: Combatant.Team, within: float) -> Combatant:
+	var best: Combatant = null
+	var best_distance: float = within
+	for candidate: Combatant in _combatants:
+		if candidate.team != team or not candidate.is_alive():
+			continue
+		var distance: float = from.position.distance_to(candidate.position)
+		if distance <= best_distance:
+			best_distance = distance
+			best = candidate
+	return best
+
+
+## Closes in on the target, or strikes if in reach and ready. Returns whether
+## a blow is struck this tick. A target the character picked themself is let
+## go once it is out of reach. A new route is planned only when the target has
+## moved, so a target that cannot be reached is not re-planned every tick.
+func _pursue(fighter: Combatant, target: Combatant) -> bool:
+	if fighter.position.distance_to(target.position) <= fighter.attack_range:
+		fighter.path.clear()
+		fighter.has_chase_point = false
+		return fighter.cooldown_remaining == 0
+	if fighter.auto_target:
+		fighter.target_id = ""
+		fighter.auto_target = false
+		return false
+	if not fighter.has_chase_point \
+			or fighter.chase_point.distance_to(target.position) > RECHASE_DISTANCE:
+		fighter.path = _nav.find_path(fighter.position, target.position)
+		fighter.chase_point = target.position
+		fighter.has_chase_point = true
+	return false
+
+
+## Lands every blow of a tick together, then announces any deaths.
+func _land(blows: Array[Array]) -> void:
+	var struck: Array[Combatant] = []
+	for blow: Array in blows:
+		var attacker: Combatant = blow[0]
+		var target: Combatant = blow[1]
+		attacker.cooldown_remaining = attacker.attack_cooldown_ticks
+		attacker.last_attack_tick = clock.total_ticks()
+		attacker.last_attack_target_id = target.id
+		target.last_hit_tick = clock.total_ticks()
+		target.health = maxi(target.health - attacker.attack_damage, 0)
+		if not struck.has(target):
+			struck.append(target)
+	for target: Combatant in struck:
+		if target.health == 0:
+			_die(target)
+
+
+func _die(victim: Combatant) -> void:
+	victim.path.clear()
+	victim.target_id = ""
+	victim.auto_target = false
+	# Anyone who was after the victim stops, instead of walking on to the body.
+	for chaser: Combatant in _combatants:
+		if chaser.target_id == victim.id:
+			chaser.target_id = ""
+			chaser.auto_target = false
+			chaser.has_chase_point = false
+			chaser.path.clear()
+	var event := DeathEvent.new()
+	event.who_id = victim.id
+	event.race = victim.race
+	event.willing = false
+	event.where = victim.position
+	event.tick = clock.total_ticks()
+	_deaths.append(event)
+	died.emit(event)
 
 
 func _walk(mover: Combatant) -> void:
@@ -100,16 +279,49 @@ func _walk(mover: Combatant) -> void:
 			budget = 0.0
 
 
+## Living characters push each other apart so nobody stands inside anyone
+## else. A push that would put someone inside a wall is not made.
+func _keep_apart() -> void:
+	for pass_number: int in range(SEPARATION_PASSES):
+		_push_apart_once()
+
+
+func _push_apart_once() -> void:
+	var gap: float = BattleSetup.BODY_RADIUS * 2.0
+	for first: int in range(_combatants.size()):
+		var a: Combatant = _combatants[first]
+		if not a.is_alive():
+			continue
+		for second: int in range(first + 1, _combatants.size()):
+			var b: Combatant = _combatants[second]
+			if not b.is_alive():
+				continue
+			var between: Vector2 = b.position - a.position
+			var distance: float = between.length()
+			if distance >= gap:
+				continue
+			var away: Vector2 = between / distance if distance > 0.0001 else Vector2.RIGHT
+			var push: Vector2 = away * (gap - distance) / 2.0
+			if _nav.is_walkable(a.position - push):
+				a.position -= push
+			if _nav.is_walkable(b.position + push):
+				b.position += push
+
+
 ## The whole fight as plain data that can be saved.
 func to_dict() -> Dictionary:
 	var people: Array = []
 	for member: Combatant in _combatants:
 		people.append(member.to_dict())
+	var death_list: Array = []
+	for event: DeathEvent in _deaths:
+		death_list.append(event.to_dict())
 	return {
 		"setup": _setup.source.duplicate(true),
 		"clock": clock.to_dict(),
 		"paused": _paused,
 		"combatants": people,
+		"deaths": death_list,
 	}
 
 
@@ -130,4 +342,9 @@ static func from_dict(data: Dictionary) -> Battle:
 		for entry: Variant in people:
 			if entry is Dictionary:
 				battle._combatants.append(Combatant.from_dict(entry))
+	var death_list: Variant = data.get("deaths", [])
+	if death_list is Array:
+		for entry: Variant in death_list:
+			if entry is Dictionary:
+				battle._deaths.append(DeathEvent.from_dict(entry))
 	return battle

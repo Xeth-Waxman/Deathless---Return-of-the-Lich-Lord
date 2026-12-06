@@ -17,7 +17,8 @@ func _one_character(character: Dictionary) -> BattleSetup:
 
 func _hero(changes: Dictionary) -> Dictionary:
 	var hero: Dictionary = {"id": "hero", "name": "Hero", "race": "human",
-		"team": "party", "x": 0, "z": 0, "speed_per_turn": 10}
+		"team": "party", "x": 0, "z": 0, "speed_per_turn": 10, "health": 50,
+		"attack_damage": 5, "attack_range": 1.3, "attack_cooldown_turns": 0.3}
 	hero.merge(changes, true)
 	return hero
 
@@ -92,6 +93,20 @@ func test_a_character_missing_a_value_is_rejected() -> void:
 	var hero: Dictionary = _hero({})
 	hero.erase("speed_per_turn")
 	assert_false(_one_character(hero).is_valid())
+
+
+func test_every_character_needs_health_damage_reach_and_time_between_attacks() -> void:
+	for key: String in ["health", "attack_damage", "attack_range", "attack_cooldown_turns"]:
+		var hero: Dictionary = _hero({})
+		hero.erase(key)
+		assert_false(_one_character(hero).is_valid(), "Missing %s should be rejected." % key)
+		assert_false(_one_character(_hero({key: 0})).is_valid(), "Zero %s should be rejected." % key)
+
+
+func test_health_and_damage_must_be_whole_numbers() -> void:
+	assert_false(_one_character(_hero({"health": 0.4})).is_valid())
+	assert_false(_one_character(_hero({"attack_damage": 2.5})).is_valid())
+	assert_true(_one_character(_hero({"health": 40, "attack_damage": 3})).is_valid())
 
 
 func test_two_characters_with_the_same_id_are_rejected() -> void:

@@ -1,48 +1,74 @@
 class_name CharacterView
 extends Node3D
-## Draws one combatant as a coloured capsule with its name and race above it,
-## a ring under it when selected, and a marker where it is walking to.
-## It only shows the rules' state; it never changes it.
+## Draws one combatant as a coloured capsule with its name, race and a health
+## bar above it, a ring under it when selected, and a marker where it is
+## walking to. It flashes when hit and lies down when dead. It only shows the
+## rules' state; it never changes it.
 
 const HEIGHT: float = 1.8
+const BAR_WIDTH: float = 1.0
+const BAR_HEIGHT: float = 0.12
+## How long a hit flash lasts, in seconds of real time.
+const FLASH_SECONDS: float = 0.15
 
 var combatant_id: String = ""
+var _colour: Color = Color.WHITE
+var _skin: StandardMaterial3D = StandardMaterial3D.new()
 var _body: MeshInstance3D = MeshInstance3D.new()
 var _label: Label3D = Label3D.new()
 var _ring: MeshInstance3D = MeshInstance3D.new()
 var _marker: MeshInstance3D = MeshInstance3D.new()
+var _bar: Node3D = Node3D.new()
+var _bar_fill: MeshInstance3D = MeshInstance3D.new()
 ## Where the character stood before the rules' latest step. The drawing glides
 ## from here to the rules' position, so movement looks smooth even though the
 ## rules move in small jumps.
 var _step_start: Vector2 = Vector2.ZERO
+var _seen_hit_tick: int = -1
+var _flash_left: float = 0.0
+var _shown_dead: bool = false
+var _name_text: String = ""
 
 
 func setup(combatant: Combatant, colour: Color) -> void:
 	combatant_id = combatant.id
-	_step_start = combatant.position
 	name = combatant.id
+	_colour = colour
+	_step_start = combatant.position
+	_seen_hit_tick = combatant.last_hit_tick
 
 	var capsule := CapsuleMesh.new()
 	capsule.radius = BattleSetup.BODY_RADIUS
 	capsule.height = HEIGHT
-	var skin := StandardMaterial3D.new()
-	skin.albedo_color = colour
-	skin.roughness = 0.6
-	capsule.material = skin
+	_skin.albedo_color = colour
+	_skin.roughness = 0.6
+	capsule.material = _skin
 	_body.mesh = capsule
 	_body.position.y = HEIGHT / 2.0
 	add_child(_body)
 
-	_label.text = "%s\n%s" % [combatant.display_name, Races.display_name(combatant.race)]
+	_name_text = "%s\n%s" % [combatant.display_name, Races.display_name(combatant.race)]
+	_label.text = _name_text
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_label.no_depth_test = true
-	_label.font_size = 32
-	_label.outline_size = 10
+	_label.font_size = 24
+	_label.outline_size = 8
 	_label.pixel_size = 0.01
 	_label.modulate = Color(1, 1, 1) if combatant.team == Combatant.Team.PARTY \
 		else Color(1, 0.75, 0.7)
-	_label.position.y = HEIGHT + 0.6
+	_label.position.y = HEIGHT + 0.8
 	add_child(_label)
+
+	_bar.position.y = HEIGHT + 0.3
+	add_child(_bar)
+	var bar_back := MeshInstance3D.new()
+	bar_back.mesh = _quad(Vector2(BAR_WIDTH + 0.06, BAR_HEIGHT + 0.06), Color(0, 0, 0, 0.7))
+	_bar.add_child(bar_back)
+	var fill_colour: Color = Color(0.3, 0.85, 0.35) if combatant.team == Combatant.Team.PARTY \
+		else Color(0.9, 0.25, 0.2)
+	_bar_fill.mesh = _quad(Vector2(BAR_WIDTH, BAR_HEIGHT), fill_colour, 2)
+	_bar_fill.position.z = 0.01
+	_bar.add_child(_bar_fill)
 
 	_ring.mesh = _flat_ring(BattleSetup.BODY_RADIUS + 0.05, BattleSetup.BODY_RADIUS + 0.2,
 		Color(1.0, 0.85, 0.3))
@@ -72,18 +98,74 @@ func sync(combatant: Combatant, step_progress: float = 1.0) -> void:
 	_marker.global_position = Vector3(target.x, 0.03, target.y)
 	_marker.visible = _ring.visible and combatant.is_moving()
 
+	var share: float = float(combatant.health) / maxf(combatant.max_health, 1)
+	_bar_fill.scale.x = maxf(share, 0.001)
+	_bar_fill.position.x = -BAR_WIDTH * (1.0 - share) / 2.0
+	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	if camera != null:
+		_bar.global_basis = camera.global_basis
+
+	if combatant.last_hit_tick != _seen_hit_tick:
+		_seen_hit_tick = combatant.last_hit_tick
+		_flash_left = FLASH_SECONDS
+	if not combatant.is_alive() and not _shown_dead:
+		_show_dead()
+
+
+## Fades the hit flash as real time passes.
+func _process(delta: float) -> void:
+	_flash_left = maxf(_flash_left - delta, 0.0)
+	var flash: float = _flash_left / FLASH_SECONDS
+	_skin.albedo_color = _colour.lerp(Color.WHITE, flash * 0.8)
+
+
+func _show_dead() -> void:
+	_shown_dead = true
+	_colour = _colour.darkened(0.55)
+	_body.rotation.z = PI / 2.0
+	_body.position.y = BattleSetup.BODY_RADIUS
+	_bar.visible = false
+	_ring.visible = false
+	_marker.visible = false
+	_label.text = _name_text + "\n(dead)"
+	_label.position.y = 1.4
+	_label.modulate.a = 0.6
+
+
+func is_shown_dead() -> bool:
+	return _shown_dead
+
 
 func set_selected(selected: bool) -> void:
-	_ring.visible = selected
+	_ring.visible = selected and not _shown_dead
 
 
 ## The top and bottom of the body, for working out what the mouse is over.
 func head_point() -> Vector3:
-	return global_position + Vector3(0, HEIGHT, 0)
+	return global_position + Vector3(0, HEIGHT if not _shown_dead else BattleSetup.BODY_RADIUS, 0)
 
 
 func foot_point() -> Vector3:
 	return global_position
+
+
+## The middle of the body, where attacks are drawn to and from.
+func chest_point() -> Vector3:
+	return global_position + Vector3(0, HEIGHT * 0.6 if not _shown_dead else 0.3, 0)
+
+
+static func _quad(size: Vector2, colour: Color, layer: int = 1) -> QuadMesh:
+	var quad := QuadMesh.new()
+	quad.size = size
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.albedo_color = colour
+	paint.no_depth_test = true
+	paint.render_priority = layer
+	if colour.a < 1.0:
+		paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	quad.material = paint
+	return quad
 
 
 static func _flat_ring(inner: float, outer: float, colour: Color) -> TorusMesh:
