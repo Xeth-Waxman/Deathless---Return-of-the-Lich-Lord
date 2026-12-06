@@ -136,8 +136,8 @@ func test_two_burn_souls_kill_a_level_1_human_caster_enemy_and_one_does_not() ->
 	assert_gt(checked, 0, "The first fight has a human caster enemy.")
 
 
-func test_burn_soul_reaches_fifteen_metres_to_start_with() -> void:
-	assert_almost_eq(_burn_soul_damage_and_reach().y, 15.0, 0.0001)
+func test_burn_soul_reaches_twenty_metres_to_start_with() -> void:
+	assert_almost_eq(_burn_soul_damage_and_reach().y, 20.0, 0.0001)
 
 
 ## The first fight's Burn Soul, found by name: x is its damage, y its reach.

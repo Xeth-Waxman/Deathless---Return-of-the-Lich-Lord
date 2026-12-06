@@ -202,6 +202,31 @@ func test_heights_are_shown_to_the_player_in_feet_and_inches() -> void:
 	assert_eq(CharacterView.feet_and_inches(2.29), "7'6\"")
 
 
+func test_a_living_enemy_standing_behind_a_body_can_still_be_right_clicked() -> void:
+	var main: Node3D = _open_fight()
+	main.set_process(false)
+	var battle: Battle = _battle(main)
+	var bandit: Combatant = battle.combatant("bandit_1")
+	var hexer: Combatant = battle.combatant("hexer")
+	# The bandit dies in open ground and the hexer stands just behind the body,
+	# as the camera sees it.
+	bandit.position = Vector2(3.0, -1.0)
+	hexer.position = Vector2(2.4, -1.6)
+	for id: String in ["bandit_1", "hexer"]:
+		(main.get_node(id) as CharacterView).begin_step(battle.combatant(id))
+	bandit.health = 0
+	main.call("_process", 0.0)
+	assert_true((main.get_node("bandit_1") as CharacterView).is_shown_dead())
+	assert_true(battle.seen_by_party("hexer"), "The hexer is in plain sight.")
+	for height: float in [0.2, 0.9, 1.5]:
+		battle.combatant("necromancer").target_id = ""
+		var at: Vector2 = _camera(main).unproject_position(
+			Vector3(hexer.position.x, height, hexer.position.y))
+		_click(main, MOUSE_BUTTON_RIGHT, at)
+		assert_eq(battle.combatant("necromancer").target_id, "hexer",
+			"Clicked %.1f m up the hexer." % height)
+
+
 func test_a_character_is_drawn_lying_down_once_dead() -> void:
 	var main: Node3D = _open_fight()
 	main.set_process(false)

@@ -150,7 +150,7 @@ The danger sits inside the fight, because the necromancer must kill fast enough 
 - **The player chooses.** The game never picks between Burn Soul and the weapon by distance; the player decides which to use.
 - **Strength by archetype.** Burn Soul is most powerful for the Lich Mage, less for the Lich Priest and least for the Lich Knight. The weapon is the reverse: most powerful for the Lich Knight and least for the Lich Mage, so the same staff hits harder in a Lich Priest's hands than in a Lich Mage's.
 - **Casting Burn Soul.** Burn Soul takes 0.5 seconds to cast, which gives the player a reason to weigh it against the weapon. Being hit during the cast interrupts it, and the character starts the cast again. Giving the same attack order again does not restart a cast that is already under way. The 0.5 seconds is a starting value, to be tuned for balance, and scrolls, artifacts and the like may change it later.
-- **Burn Soul's range.** Burn Soul reaches far, 15 metres to start with, so the Lich Lord can usually cast it without walking closer first.
+- **Burn Soul's range.** Burn Soul reaches far, 20 metres to start with, so the Lich Lord can usually cast it without walking closer first. It still needs a clear line of sight.
 
 ### Starting balance targets
 
