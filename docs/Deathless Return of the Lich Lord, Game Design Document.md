@@ -181,8 +181,9 @@ These are starting values, to be tuned once the balance simulation exists.
 - **A straight line between the eyes.** Two characters see each other when the straight line from one's eyes to the other's passes over every wall and block in the way. Every wall and block has a height. Where each character stands matters: a 7'6" orc close to a 6' wall can look over it at a halfling standing well back, but not at one hugging the wall, and not from far back.
 - **Sight works both ways.** The same line is used in both directions, so if one character can see another, the other can see them.
 - **Nothing goes through walls.** A character can attack only someone they can see, whether with a weapon or a spell. Ordered to attack someone they cannot see, they walk until they can.
+- **Following a target out of sight.** An attacker whose target slips behind a wall follows them round it. Until they see the target again they cannot strike, and they cannot see anyone else hidden there either, so following a target out of sight risks an ambush.
 - **Each character sees only for themself.** One party member cannot act on what another sees, unless a spell or artifact allows it later. The player, commanding the whole party, sees on screen every enemy that at least one party member can see; an enemy nobody in the party can see is not shown and cannot be targeted.
-- **Enemies.** An enemy goes for the nearest party member it can see. An enemy that loses sight of its target goes to where it last saw them, and stops there if they are gone. An enemy that sees nobody waits where it is.
+- **Enemies.** An enemy goes for the nearest party member it can see. An enemy follows its target out of sight like anyone else. An enemy that sees nobody and has no target waits where it is.
 
 ### Raised dead
 

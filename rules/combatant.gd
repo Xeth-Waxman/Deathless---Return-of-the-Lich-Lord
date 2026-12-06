@@ -33,9 +33,6 @@ var cooldown_remaining: int = 0
 var casting_left: int = 0
 ## Who this character is attacking, or "" for nobody.
 var target_id: String = ""
-## Where the character last saw their target, or was told it stood. They head
-## there when they cannot see it.
-var target_last_seen: Vector2 = Vector2.ZERO
 ## True when the target was picked by the character themself (a party member
 ## fighting back), not ordered by the player. Such a target is dropped once it
 ## is out of reach, instead of being chased.
@@ -102,7 +99,6 @@ func to_dict() -> Dictionary:
 		"cooldown_remaining": cooldown_remaining,
 		"casting_left": casting_left,
 		"target_id": target_id,
-		"target_last_seen": [target_last_seen.x, target_last_seen.y],
 		"auto_target": auto_target,
 		"chase_point": [chase_point.x, chase_point.y],
 		"has_chase_point": has_chase_point,
@@ -141,7 +137,6 @@ static func from_dict(data: Dictionary) -> Combatant:
 	combatant.cooldown_remaining = int(data.get("cooldown_remaining", 0))
 	combatant.casting_left = int(data.get("casting_left", 0))
 	combatant.target_id = str(data.get("target_id", ""))
-	combatant.target_last_seen = _point(data.get("target_last_seen", [0.0, 0.0]))
 	combatant.auto_target = bool(data.get("auto_target", false))
 	combatant.chase_point = _point(data.get("chase_point", [0.0, 0.0]))
 	combatant.has_chase_point = bool(data.get("has_chase_point", false))

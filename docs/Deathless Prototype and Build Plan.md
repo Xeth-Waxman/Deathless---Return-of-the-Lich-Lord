@@ -65,7 +65,7 @@ The first slice is one fight in one room with placeholder art, and its only job 
 - **Knock-out and revival.** The 3-turn window at 5 seconds a turn, a Revival Flask used on a knocked-out companion, and Raise Dead cast on a dead companion.
 - **Victory.** Winning restores the pool to full.
 - **Fixed choices for the slice.** The necromancer is human. The Thrall is human (in life). The Apostate is an elf. The enemies are humans (fed at 100%), half-humans (75%) and orcs (25%), and include a human caster as well as melee fighters. A halfling enemy starts hidden behind the long block, and an orc stands behind it too tall to hide. Every character has a sex; the necromancer is male until there is a character-creation screen. The Thrall's Resolve bar and the Apostate's Void bar fill but do nothing yet; what they unlock is decided later.
-- **Stand-in behaviour.** Until companion tactics are designed, enemies attack the nearest member of the party they can see (looking again every half turn), follow a target out of sight to where they last saw it, and otherwise wait, and a party member with no orders fights back against an enemy within reach without chasing it. Health, damage and attack speed are placeholder numbers in the fight's data file, to be tuned by play and simulation.
+- **Stand-in behaviour.** Until companion tactics are designed, enemies attack the nearest member of the party they can see (looking again every half turn), follow a target that slips out of sight, and otherwise wait, and a party member with no orders fights back against an enemy within reach without chasing it. Health, damage and attack speed are placeholder numbers in the fight's data file, to be tuned by play and simulation.
 
 ### What is left out
 

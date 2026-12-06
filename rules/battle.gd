@@ -162,7 +162,6 @@ func order_attack(id: String, target_id: String) -> bool:
 	if not seen_by_party(target_id):
 		return false
 	_set_target(attacker, target_id, false)
-	attacker.target_last_seen = target.position
 	# Head for where the target stands now, even if the order repeats one
 	# already under way.
 	attacker.has_chase_point = false
@@ -219,7 +218,7 @@ func _step() -> void:
 
 ## Enemies go for the nearest living member of the party they can see, and
 ## look again every RETARGET_TICKS in case someone else has come closer. An
-## enemy that sees nobody keeps after the target it had, or waits. An idle
+## enemy that sees nobody keeps following the target it had, or waits. An idle
 ## party member, with no orders, fights back against an enemy they can see
 ## within their reach.
 func _choose_targets() -> void:
@@ -236,7 +235,6 @@ func _choose_targets() -> void:
 					fighter.target_id = ""
 			elif nearest.id != fighter.target_id:
 				_set_target(fighter, nearest.id, false)
-				fighter.target_last_seen = nearest.position
 		elif _living_target(fighter) == null:
 			fighter.target_id = ""
 			fighter.auto_target = false
@@ -245,7 +243,6 @@ func _choose_targets() -> void:
 					fighter.current_attack().reach)
 				if in_reach != null:
 					_set_target(fighter, in_reach.id, true)
-					fighter.target_last_seen = in_reach.position
 
 
 ## Points a fighter at a target. Repeating an order on the target already being
@@ -286,16 +283,14 @@ func _nearest_seen(from: Combatant, team: Combatant.Team, within: float) -> Comb
 ## Closes in on the target, or attacks if it can be seen, is in reach and the
 ## attacker is ready. Nothing is attacked through a wall. An attack with a cast
 ## time is begun first and lands when the cast finishes. Returns whether a
-## blow lands this tick. A target that cannot be seen is followed to where it
-## was last seen, and let go if it is not there. A target the character picked
-## themself is let go once it is out of reach or sight. A new route is planned
+## blow lands this tick. A target that slips out of sight is still followed.
+## A target the character picked themself is let go once it is out of reach or
+## sight. A new route is planned
 ## only when the place being headed for has moved, so a target that cannot be
 ## reached is not re-planned every tick.
 func _pursue(fighter: Combatant, target: Combatant) -> bool:
 	var attack: Attack = fighter.current_attack()
 	var sees: bool = can_see(fighter, target)
-	if sees:
-		fighter.target_last_seen = target.position
 	if sees and fighter.position.distance_to(target.position) <= attack.reach:
 		fighter.path.clear()
 		fighter.has_chase_point = false
@@ -313,18 +308,13 @@ func _pursue(fighter: Combatant, target: Combatant) -> bool:
 	if fighter.auto_target:
 		_let_go(fighter)
 		return false
-	if not sees and fighter.has_chase_point and not fighter.is_moving() \
-			and fighter.chase_point == fighter.target_last_seen:
-		# Reached where the target was last seen, or as close as possible, and it
-		# is not in sight.
-		_let_go(fighter)
-		return false
-	var goal: Vector2 = target.position if sees else fighter.target_last_seen
+	# Follow the target, seen or not: an attacker who has lost sight of them
+	# keeps after them round the wall, though they cannot strike until they see
+	# them again.
 	if not fighter.has_chase_point \
-			or fighter.chase_point.distance_to(goal) > RECHASE_DISTANCE \
-			or (not sees and fighter.chase_point != goal):
-		fighter.path = _nav.find_path(fighter.position, goal)
-		fighter.chase_point = goal
+			or fighter.chase_point.distance_to(target.position) > RECHASE_DISTANCE:
+		fighter.path = _nav.find_path(fighter.position, target.position)
+		fighter.chase_point = target.position
 		fighter.has_chase_point = true
 	return false
 

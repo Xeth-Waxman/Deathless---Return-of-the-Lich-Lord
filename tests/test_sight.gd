@@ -156,15 +156,39 @@ func test_an_enemy_goes_for_the_nearest_party_member_it_can_see_not_the_nearest_
 	assert_eq(battle.combatant("foe").target_id, "seen")
 
 
-func test_an_enemy_that_loses_sight_of_its_target_goes_to_where_it_last_saw_them_then_stops() -> void:
-	var battle: Battle = _fight(TALL, [_person("hero", "party", 0, 3, HUMAN),
-		_person("foe", "enemy", 2, -3, HUMAN)])
+func test_an_attacker_keeps_following_a_target_that_slips_behind_a_wall() -> void:
+	var battle: Battle = _fight(TALL, [
+		_person("hero", "party", 0, 3, HUMAN, {"speed_per_turn": 0.001, "health": 1000}),
+		_person("foe", "enemy", 2, -3, HUMAN),
+	])
 	var foe: Combatant = battle.combatant("foe")
+	# The foe was chasing the hero, who is now out of sight behind the wall.
 	foe.target_id = "hero"
-	foe.target_last_seen = Vector2(4, -2)
-	battle.advance(TurnClock.TICKS_PER_TURN)
-	assert_lt(foe.position.distance_to(Vector2(4, -2)), 0.5, "It went to where it last saw them.")
-	assert_eq(foe.target_id, "", "Not finding them there, it gave up.")
+	assert_false(_sees(battle, "foe", "hero"))
+	battle.advance(TurnClock.ticks_in_turns(3))
+	assert_eq(foe.target_id, "hero", "It did not give up.")
+	assert_lt(battle.combatant("hero").health, 1000, "It went round the wall and struck.")
+
+
+func test_a_party_member_follows_an_enemy_that_slips_behind_a_wall_and_strikes_only_once_they_see_it_again() -> void:
+	var battle: Battle = _fight(TALL, [
+		_person("shooter", "party", 8, -3, HUMAN, {"attack_range": 15}),
+		_person("foe", "enemy", 3, -3, HUMAN, {"speed_per_turn": 0.001, "health": 1000,
+			"attack_range": 0.5}),
+	])
+	assert_true(battle.order_attack("shooter", "foe"))
+	battle.advance(1)
+	# The foe ducks behind the wall, out of the whole party's sight.
+	battle.combatant("foe").position = Vector2(0, 3)
+	var shooter: Combatant = battle.combatant("shooter")
+	assert_false(_sees(battle, "shooter", "foe"))
+	var health: int = battle.combatant("foe").health
+	battle.advance(2)
+	assert_eq(battle.combatant("foe").health, health, "No blow lands while it is out of sight.")
+	assert_eq(shooter.target_id, "foe")
+	assert_true(shooter.is_moving(), "The shooter follows it round the wall.")
+	battle.advance(TurnClock.ticks_in_turns(3))
+	assert_lt(battle.combatant("foe").health, health, "Seen again, it is struck.")
 
 
 func test_an_idle_party_member_does_not_fight_back_against_an_enemy_they_cannot_see() -> void:
